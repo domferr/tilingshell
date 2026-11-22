@@ -14,6 +14,10 @@ export enum KeyBindingsDirection {
     DOWN,
     LEFT,
     RIGHT,
+    UP_LEFT,
+    UP_RIGHT,
+    DOWN_LEFT,
+    DOWN_RIGHT,
 }
 
 export enum FocusSwitchDirection {
@@ -99,6 +103,62 @@ export default class KeyBindings extends GObject.Object {
     private _applyKeybindings(extensionSettings: Gio.Settings) {
         // Disable native keybindings for Super + Left/Right
         this._overrideNatives(extensionSettings);
+
+        Main.wm.addKeybinding(
+            Settings.SETTING_MOVE_WINDOW_UP_LEFT,
+            extensionSettings,
+            Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.NORMAL,
+            (display: Meta.Display) => {
+                this.emit(
+                    'move-window',
+                    display,
+                    KeyBindingsDirection.UP_LEFT,
+                );
+            },
+        );
+
+        Main.wm.addKeybinding(
+            Settings.SETTING_MOVE_WINDOW_UP_RIGHT,
+            extensionSettings,
+            Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.NORMAL,
+            (display: Meta.Display) => {
+                this.emit(
+                    'move-window',
+                    display,
+                    KeyBindingsDirection.UP_RIGHT,
+                );
+            },
+        );
+
+        Main.wm.addKeybinding(
+            Settings.SETTING_MOVE_WINDOW_DOWN_LEFT,
+            extensionSettings,
+            Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.NORMAL,
+            (display: Meta.Display) => {
+                this.emit(
+                    'move-window',
+                    display,
+                    KeyBindingsDirection.DOWN_LEFT,
+                );
+            },
+        );
+
+        Main.wm.addKeybinding(
+            Settings.SETTING_MOVE_WINDOW_DOWN_RIGHT,
+            extensionSettings,
+            Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.NORMAL,
+            (display: Meta.Display) => {
+                this.emit(
+                    'move-window',
+                    display,
+                    KeyBindingsDirection.DOWN_RIGHT,
+                );
+            },
+        );
 
         Main.wm.addKeybinding(
             Settings.SETTING_SPAN_WINDOW_RIGHT,
@@ -379,6 +439,10 @@ export default class KeyBindings extends GObject.Object {
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_LEFT);
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_UP);
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_DOWN);
+        Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_UP_LEFT);
+        Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_UP_RIGHT);
+        Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_DOWN_LEFT);
+        Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_DOWN_RIGHT);
         Main.wm.removeKeybinding(Settings.SETTING_SPAN_WINDOW_RIGHT);
         Main.wm.removeKeybinding(Settings.SETTING_SPAN_WINDOW_LEFT);
         Main.wm.removeKeybinding(Settings.SETTING_SPAN_WINDOW_UP);
