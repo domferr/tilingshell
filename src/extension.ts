@@ -563,10 +563,18 @@ export default class TilingShellExtension extends Extension {
                 displayDirection = Meta.DisplayDirection.UP;
                 break;
         }
-        const neighborMonitorIndex = display.get_monitor_neighbor_index(
-            focus_window.get_monitor(),
-            displayDirection,
-        );
+        // diagonal moves stay on the current monitor
+        const isDiagonal =
+            direction === KeyBindingsDirection.UP_LEFT ||
+            direction === KeyBindingsDirection.UP_RIGHT ||
+            direction === KeyBindingsDirection.DOWN_LEFT ||
+            direction === KeyBindingsDirection.DOWN_RIGHT;
+        const neighborMonitorIndex = isDiagonal
+            ? -1
+            : display.get_monitor_neighbor_index(
+                  focus_window.get_monitor(),
+                  displayDirection,
+              );
 
         const success = monitorTilingManager.onKeyboardMoveWindow(
             focus_window,

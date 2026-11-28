@@ -388,6 +388,22 @@ export default class TilingLayout extends LayoutWidget<DynamicTilePreview> {
             case KeyBindingsDirection.UP:
                 sourceCoords.y = source.y - enlarge;
                 break;
+            case KeyBindingsDirection.UP_LEFT:
+                sourceCoords.x = source.x - enlarge;
+                sourceCoords.y = source.y - enlarge;
+                break;
+            case KeyBindingsDirection.UP_RIGHT:
+                sourceCoords.x = source.x + source.width + enlarge;
+                sourceCoords.y = source.y - enlarge;
+                break;
+            case KeyBindingsDirection.DOWN_LEFT:
+                sourceCoords.x = source.x - enlarge;
+                sourceCoords.y = source.y + source.height + enlarge;
+                break;
+            case KeyBindingsDirection.DOWN_RIGHT:
+                sourceCoords.x = source.x + source.width + enlarge;
+                sourceCoords.y = source.y + source.height + enlarge;
+                break;
         }
 
         // if the point to search is outside the container

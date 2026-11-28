@@ -236,6 +236,22 @@
 			<default><![CDATA[['<Super>Down']]]></default>
 			<summary>Move focused window to the tile below</summary>
 		</key>
+		<key type="as" name="move-window-up-left">
+			<default><![CDATA[['']]]></default>
+			<summary>Move focused window to the tile above and to its left</summary>
+		</key>
+		<key type="as" name="move-window-up-right">
+			<default><![CDATA[['']]]></default>
+			<summary>Move focused window to the tile above and to its right</summary>
+		</key>
+		<key type="as" name="move-window-down-left">
+			<default><![CDATA[['']]]></default>
+			<summary>Move focused window to the tile below and to its left</summary>
+		</key>
+		<key type="as" name="move-window-down-right">
+			<default><![CDATA[['']]]></default>
+			<summary>Move focused window to the tile below and to its right</summary>
+		</key>
 		<key type="as" name="span-window-right">
 			<default><![CDATA[['']]]></default>
 			<summary>Span focused window to the tile to its right</summary>

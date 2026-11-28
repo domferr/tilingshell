@@ -132,6 +132,10 @@ export default class Settings {
     static SETTING_MOVE_WINDOW_LEFT = 'move-window-left';
     static SETTING_MOVE_WINDOW_UP = 'move-window-up';
     static SETTING_MOVE_WINDOW_DOWN = 'move-window-down';
+    static SETTING_MOVE_WINDOW_UP_LEFT = 'move-window-up-left';
+    static SETTING_MOVE_WINDOW_UP_RIGHT = 'move-window-up-right';
+    static SETTING_MOVE_WINDOW_DOWN_LEFT = 'move-window-down-left';
+    static SETTING_MOVE_WINDOW_DOWN_RIGHT = 'move-window-down-right';
     static SETTING_SPAN_WINDOW_RIGHT = 'span-window-right';
     static SETTING_SPAN_WINDOW_LEFT = 'span-window-left';
     static SETTING_SPAN_WINDOW_UP = 'span-window-up';
