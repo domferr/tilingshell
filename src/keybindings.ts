@@ -65,6 +65,7 @@ export default class KeyBindings extends GObject.Object {
     private _signals: SignalHandling;
     private _cycleLayoutsAction?: number;
     private _cycleLayoutsBackwardAction?: number;
+    private _nativeOverrideSignals: { obj: Gio.Settings; id: number }[] = [];
 
     constructor(extensionSettings: Gio.Settings) {
         super();
@@ -354,16 +355,6 @@ export default class KeyBindings extends GObject.Object {
         nativeSettings: Gio.Settings,
         nativeKeyName: string,
     ) {
-        const done = SettingsOverride.get().override(
-            nativeSettings,
-            nativeKeyName,
-            new GLib.Variant('as', []),
-        );
-        if (!done) {
-            debug(`failed to override ${nativeKeyName}`);
-            return;
-        }
-
         Main.wm.addKeybinding(
             name,
             extensionSettings,
@@ -371,9 +362,39 @@ export default class KeyBindings extends GObject.Object {
             Shell.ActionMode.NORMAL,
             handler,
         );
+
+        // override the native keybinding only while this keybinding has
+        // a shortcut, otherwise leave (or give back) the native one
+        const sync = () => {
+            const hasShortcut = extensionSettings
+                .get_strv(name)
+                .some((accel) => accel !== '');
+            if (!hasShortcut) {
+                SettingsOverride.get().restoreKey(
+                    nativeSettings,
+                    nativeKeyName,
+                );
+                return;
+            }
+            const done = SettingsOverride.get().override(
+                nativeSettings,
+                nativeKeyName,
+                new GLib.Variant('as', []),
+            );
+            if (!done) debug(`failed to override ${nativeKeyName}`);
+        };
+        this._nativeOverrideSignals.push({
+            obj: extensionSettings,
+            id: extensionSettings.connect(`changed::${name}`, sync),
+        });
+        sync();
     }
 
     private _removeKeybindings() {
+        this._nativeOverrideSignals.forEach(({ obj, id }) =>
+            obj.disconnect(id),
+        );
+        this._nativeOverrideSignals = [];
         this._restoreNatives();
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_RIGHT);
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_LEFT);
