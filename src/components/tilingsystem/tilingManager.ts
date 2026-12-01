@@ -244,30 +244,9 @@ export class TilingManager {
             'active-workspace-changed',
             () => {
                 const ws = global.workspaceManager.get_active_workspace();
-                if (this._workspaceTilingLayout.has(ws)) return;
+                if (!ws) return;
 
-                const monitorScalingFactor = this._enableScaling
-                    ? getMonitorScalingFactor(this._monitor.index)
-                    : undefined;
-                const layout: Layout =
-                    GlobalState.get().getSelectedLayoutOfMonitor(
-                        this._monitor.index,
-                        ws.index(),
-                    );
-                const innerGaps = buildMargin(Settings.get_inner_gaps());
-                const outerGaps = buildMargin(Settings.get_outer_gaps());
-
-                this._debug('created new tiling layout for active workspace');
-                this._workspaceTilingLayout.set(
-                    ws,
-                    new TilingLayout(
-                        layout,
-                        innerGaps,
-                        outerGaps,
-                        this._workArea,
-                        monitorScalingFactor,
-                    ),
-                );
+                this._getOrCreateWorkspaceTilingLayout(ws);
             },
         );
 
@@ -1246,14 +1225,45 @@ export class TilingManager {
         this.openSelectionTilePreview(edgeTile, false, true, window);
     }
 
+    private _getOrCreateWorkspaceTilingLayout(
+        ws: Meta.Workspace,
+    ): TilingLayout {
+        const existing = this._workspaceTilingLayout.get(ws);
+        if (existing) return existing;
+
+        const monitorScalingFactor = this._enableScaling
+            ? getMonitorScalingFactor(this._monitor.index)
+            : undefined;
+        const layout: Layout = GlobalState.get().getSelectedLayoutOfMonitor(
+            this._monitor.index,
+            ws.index(),
+        );
+        const innerGaps = buildMargin(Settings.get_inner_gaps());
+        const outerGaps = buildMargin(Settings.get_outer_gaps());
+
+        this._debug('created new tiling layout for workspace');
+        const tilingLayout = new TilingLayout(
+            layout,
+            innerGaps,
+            outerGaps,
+            this._workArea,
+            monitorScalingFactor,
+        );
+        this._workspaceTilingLayout.set(ws, tilingLayout);
+        return tilingLayout;
+    }
+
     private _easeWindowRectFromTile(
         tile: Tile,
         window: Meta.Window,
         skipAnimation: boolean = false,
     ) {
-        const currentWs = window.get_workspace();
-        const tilingLayout = this._workspaceTilingLayout.get(currentWs);
-        if (!tilingLayout) return;
+        const currentWs =
+            window.get_workspace() ??
+            global.workspaceManager.get_active_workspace();
+        if (!currentWs) return;
+
+        const tilingLayout = this._getOrCreateWorkspaceTilingLayout(currentWs);
 
         // We apply the proportions to get tile size and position relative to the work area
         const scaledRect = TileUtils.apply_props(tile, this._workArea);
@@ -1351,10 +1361,9 @@ export class TilingManager {
 
     private _autoTile(window: Meta.Window, windowCreated: boolean) {
         // do not handle windows in monitors not managed by this manager
-        if (window.get_monitor() !== this._monitor.index) return;
+        if (!window || window.get_monitor() !== this._monitor.index) return;
 
         if (
-            window === null ||
             window.windowType !== Meta.WindowType.NORMAL ||
             window.get_transient_for() !== null ||
             window.is_attached_dialog() ||
@@ -1365,38 +1374,46 @@ export class TilingManager {
             return;
 
         (window as ExtendedWindow).assignedTile = undefined;
-        const vacantTile = this._findEmptyTile(window);
-        if (!vacantTile) return;
 
         if (windowCreated) {
             const windowActor =
-                window.get_compositor_private() as Meta.WindowActor;
+                window.get_compositor_private() as Meta.WindowActor | null;
+            if (!windowActor) return;
             const id = windowActor.connect('first-frame', () => {
-                // while we restore the opacity, making the window visible
-                // again, we perform easing of movement too
-                // if the window is no longer a good candidate for
-                // autotiling, immediately restore its opacity
-                if (
-                    !window.minimized &&
-                    !window.maximizedHorizontally &&
-                    !window.maximizedVertically &&
-                    window.get_transient_for() === null &&
-                    !window.is_attached_dialog()
-                )
-                    this._easeWindowRectFromTile(vacantTile, window, true);
-
                 windowActor.disconnect(id);
+                if (
+                    window.get_monitor() !== this._monitor.index ||
+                    window.minimized ||
+                    window.maximizedHorizontally ||
+                    window.maximizedVertically ||
+                    window.get_transient_for() !== null ||
+                    window.is_attached_dialog()
+                )
+                    return;
+
+                const vacantTile = this._findEmptyTile(window);
+                if (vacantTile)
+                    this._easeWindowRectFromTile(vacantTile, window, true);
             });
         } else {
-            this._easeWindowRectFromTile(vacantTile, window, true);
+            const vacantTile = this._findEmptyTile(window);
+            if (vacantTile)
+                this._easeWindowRectFromTile(vacantTile, window, true);
         }
     }
 
     private _findEmptyTile(window: Meta.Window): Tile | undefined {
-        const tiledWindows: ExtendedWindow[] = getWindows()
+        const workspace =
+            window.get_workspace() ??
+            global.workspaceManager.get_active_workspace();
+        if (!workspace) return undefined;
+
+        const tiledWindows: ExtendedWindow[] = getWindows(workspace)
             .filter((otherWindow) => {
                 return (
                     otherWindow &&
+                    otherWindow !== window &&
+                    otherWindow.get_monitor() === window.get_monitor() &&
                     (otherWindow as ExtendedWindow).assignedTile &&
                     !otherWindow.minimized &&
                     !otherWindow.maximizedVertically &&
@@ -1406,7 +1423,7 @@ export class TilingManager {
             .map((w) => w as ExtendedWindow);
         const tiles = GlobalState.get().getSelectedLayoutOfMonitor(
             window.get_monitor(),
-            global.workspaceManager.get_active_workspace_index(),
+            workspace.index(),
         ).tiles;
         const workArea = Main.layoutManager.getWorkAreaForMonitor(
             window.get_monitor(),
