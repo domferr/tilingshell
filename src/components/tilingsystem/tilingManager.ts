@@ -170,14 +170,21 @@ export class TilingManager {
             Settings,
             Settings.KEY_SETTING_SELECTED_LAYOUTS,
             () => {
-                const ws = global.workspaceManager.get_active_workspace();
-                if (!ws) return;
+                // the selection may change for the inactive workspaces too.
+                // Don't iterate over the map: it may still have a workspace
+                // that was just removed, which has no index anymore
+                const n_workspaces = global.workspaceManager.get_n_workspaces();
+                for (let i = 0; i < n_workspaces; i++) {
+                    const ws =
+                        global.workspaceManager.get_workspace_by_index(i);
+                    if (!ws) continue;
 
-                const layout = GlobalState.get().getSelectedLayoutOfMonitor(
-                    this._monitor.index,
-                    ws.index(),
-                );
-                this._workspaceTilingLayout.get(ws)?.relayout({ layout });
+                    const layout = GlobalState.get().getSelectedLayoutOfMonitor(
+                        this._monitor.index,
+                        i,
+                    );
+                    this._workspaceTilingLayout.get(ws)?.relayout({ layout });
+                }
             },
         );
         this._signals.connect(
