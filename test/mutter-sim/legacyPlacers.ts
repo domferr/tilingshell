@@ -1,12 +1,12 @@
 /**
  * Verbatim transcriptions (modulo the sim types) of `_easeWindowRect` as it
- * is at HEAD (src/components/tilingsystem/tilingManager.ts, commit a6d5e9c
+ * is at HEAD (src/components/tilingsystem/tilingManager, commit a6d5e9c
  * L1074-1112) and in the Aug-14 working tree (branch wip/worktree-snapshot,
  * L1115-1168). They exist so the harness can characterise the bug; they are
  * not used by the extension.
  */
-import { Rect, SimWindow, SizeChange } from './mutter.ts';
-import { ShellWindowManager } from './shellWindowManager.ts';
+import { Rect, SimWindow, SizeChange } from './mutter';
+import { ShellWindowManager } from './shellWindowManager';
 
 export function easeWindowRectHead(
     wm: ShellWindowManager,

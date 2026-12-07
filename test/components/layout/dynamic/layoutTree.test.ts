@@ -7,8 +7,8 @@ import {
     rectAtPath,
     type Split,
     type SplitTree,
-} from './layoutTree.ts';
-import { boundsOf, assign } from './reflow.ts';
+} from '../../../../src/components/layout/dynamic/layoutTree';
+import { boundsOf, assign } from '../../../../src/components/layout/dynamic/reflow';
 
 const leaf = (x: number, y: number, width: number, height: number) => ({
     kind: 'leaf',

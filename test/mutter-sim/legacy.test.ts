@@ -6,13 +6,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SimClock } from './clock.ts';
-import { SimCompositor, SimWindow } from './mutter.ts';
-import { ShellWindowManager } from './shellWindowManager.ts';
+import { SimClock } from './clock';
+import { SimCompositor } from './mutter';
+import { ShellWindowManager } from './shellWindowManager';
 import {
     easeWindowRectHead,
     easeWindowRectWorkingTree,
-} from './legacyPlacers.ts';
+} from './legacyPlacers';
 
 const WORK_AREA = { x: 0, y: 32, width: 1920, height: 1048 };
 const TILE_S = { x: 8, y: 40, width: 600, height: 500 };

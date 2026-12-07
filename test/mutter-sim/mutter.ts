@@ -18,7 +18,7 @@
  *    'size-changed'.
  *  - a Wayland client with a pluggable ack policy.
  */
-import { SimClock, TimeoutId } from './clock.ts';
+import { SimClock, TimeoutId } from './clock';
 
 export interface Rect {
     x: number;

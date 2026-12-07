@@ -2,10 +2,10 @@
 import type {
     PlacementTarget,
     PlacerClock,
-} from '../../src/components/tilingsystem/windowPlacer.ts';
-import { adaptWindow } from '../../src/components/tilingsystem/placementAdapter.ts';
-import { SimClock } from './clock.ts';
-import { SimWindow } from './mutter.ts';
+} from '../../src/components/tilingsystem/windowPlacer';
+import { adaptWindow } from '../../src/components/tilingsystem/placementAdapter';
+import { SimClock } from './clock';
+import { SimWindow } from './mutter';
 
 const targets = new WeakMap<SimWindow, PlacementTarget>();
 

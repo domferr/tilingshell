@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyPins } from './pins.ts';
-import type { TileRect } from './layoutTree.ts';
+import { applyPins } from '../../../../src/components/layout/dynamic/pins';
+import type { TileRect } from '../../../../src/components/layout/dynamic/layoutTree';
 
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 const overlap = (a: TileRect, b: TileRect) =>

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLayoutTree } from './layoutTree.ts';
-import type { TileRect } from './layoutTree.ts';
-import { reflow, slotOrder, neighbourIndex, assign, slotUnderPoint } from './reflow.ts';
+import { buildLayoutTree } from '../../../../src/components/layout/dynamic/layoutTree';
+import type { TileRect } from '../../../../src/components/layout/dynamic/layoutTree';
+import { reflow, slotOrder, neighbourIndex, assign, slotUnderPoint } from '../../../../src/components/layout/dynamic/reflow';
 
 const twoColumns = () =>
     buildLayoutTree([

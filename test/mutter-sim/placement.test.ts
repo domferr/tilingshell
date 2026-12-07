@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SimClock } from './clock.ts';
+import { SimClock } from './clock';
 import {
     AckPolicy,
     Rect,
@@ -14,10 +14,10 @@ import {
     SimWindow,
     SimWindowActor,
     actorRect,
-} from './mutter.ts';
-import { ShellWindowManager } from './shellWindowManager.ts';
-import { simClock, simTargetFor } from './simTarget.ts';
-import { WindowPlacer } from '../../src/components/tilingsystem/windowPlacer.ts';
+} from './mutter';
+import { ShellWindowManager } from './shellWindowManager';
+import { simClock, simTargetFor } from './simTarget';
+import { WindowPlacer } from '../../src/components/tilingsystem/windowPlacer';
 
 const WORK_AREA: Rect = { x: 0, y: 32, width: 1920, height: 1048 };
 const TILE_S: Rect = { x: 8, y: 40, width: 600, height: 500 };

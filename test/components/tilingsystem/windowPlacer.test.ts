@@ -6,7 +6,7 @@ import {
     PlacerClock,
     Rect,
     WindowPlacer,
-} from './windowPlacer.ts';
+} from '../../../src/components/tilingsystem/windowPlacer';
 
 const clock: PlacerClock = { timeout: () => 0, cancel: () => {} };
 

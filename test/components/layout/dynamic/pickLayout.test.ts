@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickLayoutIndex, pickLayoutIndexAt } from './pickLayout.ts';
+import { pickLayoutIndex, pickLayoutIndexAt } from '../../../../src/components/layout/dynamic/pickLayout';
 
 // Jacob's layouts in their current order: a 4-tile layout, then three 2-tile ones
 const layouts = [4, 2, 2, 2];

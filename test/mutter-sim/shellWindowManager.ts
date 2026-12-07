@@ -15,14 +15,14 @@
  * Kept as literal as the model allows so the harness fails when the shell
  * contract changes rather than when our reading of it does.
  */
-import { SimClock } from './clock.ts';
+import { SimClock } from './clock';
 import {
     Rect,
     SimActor,
     SimCompositor,
     SimWindowActor,
     SizeChange,
-} from './mutter.ts';
+} from './mutter';
 
 export const WINDOW_ANIMATION_TIME = 250;
 

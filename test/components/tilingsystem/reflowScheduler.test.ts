@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ReflowScheduler } from './reflowScheduler.ts';
+import { ReflowScheduler } from '../../../src/components/tilingsystem/reflowScheduler';
 
 test('runs the reflow synchronously when idle', () => {
     let idleQueued = 0;

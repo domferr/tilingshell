@@ -1,16 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLayoutTree } from './layoutTree.ts';
-import type { TileRect } from './layoutTree.ts';
-import { assign } from './reflow.ts';
+import { buildLayoutTree } from '../../../../src/components/layout/dynamic/layoutTree';
+import type { TileRect } from '../../../../src/components/layout/dynamic/layoutTree';
+import { assign } from '../../../../src/components/layout/dynamic/reflow';
 import {
     arrangementKeys as keysOf,
     arrangementRectOf as rectOf,
     buildArrangement as build,
     insertIntoArrangement as insert,
     swapInArrangement as swap,
-} from './arrangement.ts';
-import type { Arrangement } from './arrangement.ts';
+} from '../../../../src/components/layout/dynamic/arrangement';
+import type { Arrangement } from '../../../../src/components/layout/dynamic/arrangement';
 
 const twoColumns = () =>
     buildLayoutTree([
