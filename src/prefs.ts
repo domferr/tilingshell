@@ -774,6 +774,20 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
                 false,
                 false,
             ],
+            [
+                Settings.SETTING_CYCLE_DYNAMIC_LAYOUT,
+                _('Cycle dynamic layouts'),
+                _('Cycle through available dynamic workspace layouts'),
+                false,
+                false,
+            ],
+            [
+                Settings.SETTING_CYCLE_DYNAMIC_LAYOUT_BACKWARD,
+                _('Cycle dynamic layouts backward'),
+                _('Cycle through available dynamic workspace layouts in reverse order'),
+                false,
+                false,
+            ],
         ];
 
         const backwardSettingsKey: Map<string, string> = new Map([
