@@ -64,7 +64,7 @@ class LayoutsRow extends St.BoxLayout {
         });
         this._monitor = monitor;
         this._label = new St.Label({
-            text: `Monitor ${this._monitor.index + 1}`,
+            text: `${_('Monitor')} ${this._monitor.index + 1}`,
             styleClass: 'monitor-layouts-title',
         });
         this.add_child(this._label);
@@ -228,7 +228,7 @@ export default class DefaultMenu implements CurrentMenu {
                 this._container,
             );
             const scalingFactor = getMonitorScalingFactor(
-                monitor?.index || Main.layoutManager.primaryIndex,
+                monitor?.index ?? Main.layoutManager.primaryIndex,
             );
             enableScalingFactorSupport(this._container, scalingFactor);
         }
@@ -285,7 +285,7 @@ export default class DefaultMenu implements CurrentMenu {
                 this._container,
             );
             const scalingFactor = getMonitorScalingFactor(
-                monitor?.index || Main.layoutManager.primaryIndex,
+                monitor?.index ?? Main.layoutManager.primaryIndex,
             );
             enableScalingFactorSupport(this._container, scalingFactor);
 

@@ -37,6 +37,9 @@ export default class KeyBindings extends GObject.Object {
             'untile-window': {
                 param_types: [Meta.Display.$gtype], // Meta.Display
             },
+            'untile-all-windows': {
+                param_types: [Meta.Display.$gtype], // Meta.Display
+            },
             'move-window-center': {
                 param_types: [Meta.Display.$gtype], // Meta.Display
             },
@@ -65,6 +68,7 @@ export default class KeyBindings extends GObject.Object {
     private _signals: SignalHandling;
     private _cycleLayoutsAction?: number;
     private _cycleLayoutsBackwardAction?: number;
+    private _nativeOverrideSignals: { obj: Gio.Settings; id: number }[] = [];
 
     constructor(extensionSettings: Gio.Settings) {
         super();
@@ -157,6 +161,15 @@ export default class KeyBindings extends GObject.Object {
             Meta.KeyBindingFlags.NONE,
             Shell.ActionMode.NORMAL,
             (dp: Meta.Display) => this.emit('untile-window', dp),
+        );
+        
+        // untile all windows with keybinding
+        Main.wm.addKeybinding(
+            Settings.SETTING_UNTILE_ALL_WINDOWS,
+            extensionSettings,
+            Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.NORMAL,
+            (dp: Meta.Display) => this.emit('untile-all-windows', dp),
         );
 
         // center the window with keybinding
@@ -365,16 +378,6 @@ export default class KeyBindings extends GObject.Object {
         nativeSettings: Gio.Settings,
         nativeKeyName: string,
     ) {
-        const done = SettingsOverride.get().override(
-            nativeSettings,
-            nativeKeyName,
-            new GLib.Variant('as', []),
-        );
-        if (!done) {
-            debug(`failed to override ${nativeKeyName}`);
-            return;
-        }
-
         Main.wm.addKeybinding(
             name,
             extensionSettings,
@@ -382,9 +385,39 @@ export default class KeyBindings extends GObject.Object {
             Shell.ActionMode.NORMAL,
             handler,
         );
+
+        // override the native keybinding only while this keybinding has
+        // a shortcut, otherwise leave (or give back) the native one
+        const sync = () => {
+            const hasShortcut = extensionSettings
+                .get_strv(name)
+                .some((accel) => accel !== '');
+            if (!hasShortcut) {
+                SettingsOverride.get().restoreKey(
+                    nativeSettings,
+                    nativeKeyName,
+                );
+                return;
+            }
+            const done = SettingsOverride.get().override(
+                nativeSettings,
+                nativeKeyName,
+                new GLib.Variant('as', []),
+            );
+            if (!done) debug(`failed to override ${nativeKeyName}`);
+        };
+        this._nativeOverrideSignals.push({
+            obj: extensionSettings,
+            id: extensionSettings.connect(`changed::${name}`, sync),
+        });
+        sync();
     }
 
     private _removeKeybindings() {
+        this._nativeOverrideSignals.forEach(({ obj, id }) =>
+            obj.disconnect(id),
+        );
+        this._nativeOverrideSignals = [];
         this._restoreNatives();
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_RIGHT);
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_LEFT);
@@ -396,6 +429,7 @@ export default class KeyBindings extends GObject.Object {
         Main.wm.removeKeybinding(Settings.SETTING_SPAN_WINDOW_DOWN);
         Main.wm.removeKeybinding(Settings.SETTING_SPAN_WINDOW_ALL_TILES);
         Main.wm.removeKeybinding(Settings.SETTING_UNTILE_WINDOW);
+        Main.wm.removeKeybinding(Settings.SETTING_UNTILE_ALL_WINDOWS);
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_CENTER);
         Main.wm.removeKeybinding(Settings.SETTING_FOCUS_WINDOW_UP);
         Main.wm.removeKeybinding(Settings.SETTING_FOCUS_WINDOW_DOWN);

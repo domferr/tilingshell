@@ -7,6 +7,7 @@ export enum ActivationKey {
     CTRL = 0,
     ALT,
     SUPER,
+    RIGHT_BUTTON,
 }
 
 export enum EdgeTilingMode {
@@ -104,6 +105,8 @@ export default class Settings {
     static KEY_ENABLE_AUTO_TILING = 'enable-autotiling';
     static KEY_ENABLE_DYNAMIC_TILING = 'enable-dynamic-tiling';
     static KEY_RAISE_TOGETHER = 'raise-together';
+    static KEY_RAISE_TOGETHER_CURRENT_MONITOR_ONLY =
+        'raise-together-current-monitor-only';
     static KEY_ACTIVE_SCREEN_EDGES = 'active-screen-edges';
     static KEY_TOP_EDGE_MAXIMIZE = 'top-edge-maximize';
     static KEY_OVERRIDE_WINDOW_MENU = 'override-window-menu';
@@ -124,6 +127,7 @@ export default class Settings {
     static KEY_ENABLE_SNAP_ASSISTANT_WINDOWS_SUGGESTIONS = 'enable-snap-assistant-windows-suggestions';
     static KEY_ENABLE_SCREEN_EDGES_WINDOWS_SUGGESTIONS = 'enable-screen-edges-windows-suggestions';
     static KEY_EDGE_TILING_MODE = 'edge-tiling-mode';
+    static KEY_SYNC_LAYOUT_ACROSS_WORKSPACES = 'sync-layout-across-workspaces';
 
     static SETTING_MOVE_WINDOW_RIGHT = 'move-window-right';
     static SETTING_MOVE_WINDOW_LEFT = 'move-window-left';
@@ -135,6 +139,7 @@ export default class Settings {
     static SETTING_SPAN_WINDOW_DOWN = 'span-window-down';
     static SETTING_SPAN_WINDOW_ALL_TILES = 'span-window-all-tiles';
     static SETTING_UNTILE_WINDOW = 'untile-window';
+    static SETTING_UNTILE_ALL_WINDOWS = 'untile-all-windows';
     static SETTING_MOVE_WINDOW_CENTER = 'move-window-center';
     static SETTING_FOCUS_WINDOW_RIGHT = 'focus-window-right';
     static SETTING_FOCUS_WINDOW_LEFT = 'focus-window-left';
@@ -164,7 +169,12 @@ export default class Settings {
     }
 
     static get gioSetting(): Gio.Settings {
-        return this._settings ?? new Gio.Settings();
+        return (
+            this._settings ??
+            new Gio.Settings({
+                schema_id: 'org.gnome.shell.extensions.tilingshell',
+            })
+        );
     }
 
     static bind(
@@ -361,6 +371,14 @@ export default class Settings {
         set_boolean(Settings.KEY_RAISE_TOGETHER, val);
     }
 
+    static get RAISE_TOGETHER_CURRENT_MONITOR_ONLY(): boolean {
+        return get_boolean(Settings.KEY_RAISE_TOGETHER_CURRENT_MONITOR_ONLY);
+    }
+
+    static set RAISE_TOGETHER_CURRENT_MONITOR_ONLY(val: boolean) {
+        set_boolean(Settings.KEY_RAISE_TOGETHER_CURRENT_MONITOR_ONLY, val);
+    }
+
     static get ACTIVE_SCREEN_EDGES(): boolean {
         return get_boolean(Settings.KEY_ACTIVE_SCREEN_EDGES);
     }
@@ -516,6 +534,14 @@ export default class Settings {
 
     static set EDGE_TILING_MODE(val: EdgeTilingMode) {
         set_string(Settings.KEY_EDGE_TILING_MODE, val);
+    }
+
+    static get SYNC_LAYOUT_ACROSS_WORKSPACES(): boolean {
+        return get_boolean(Settings.KEY_SYNC_LAYOUT_ACROSS_WORKSPACES);
+    }
+
+    static set SYNC_LAYOUT_ACROSS_WORKSPACES(val: boolean) {
+        set_boolean(Settings.KEY_SYNC_LAYOUT_ACROSS_WORKSPACES, val);
     }
 
     static get_inner_gaps(scaleFactor: number = 1): {

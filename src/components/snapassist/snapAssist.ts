@@ -10,7 +10,6 @@ import SignalHandling from '../../utils/signalHandling';
 import {
     buildMarginOf,
     enableScalingFactorSupport,
-    getMonitorScalingFactor,
     getScalingFactorOf,
 } from '../../utils/ui';
 import { buildBlurEffect } from '../../utils/gnomesupport';
@@ -68,9 +67,8 @@ class SnapAssistContent extends St.BoxLayout {
     private _blur: boolean;
     private _snapAssistantThreshold: number;
     private _snapAssistantAnimationTime: number;
-    private _monitorIndex: number;
 
-    constructor(container: St.Widget, monitorIndex: number) {
+    constructor(container: St.Widget) {
         super({
             name: 'snap_assist_content',
             xAlign: Clutter.ActorAlign.CENTER,
@@ -88,9 +86,7 @@ class SnapAssistContent extends St.BoxLayout {
         this._padding = 0;
         this._blur = false;
         this._snapAssistantAnimationTime = 100;
-        this._monitorIndex = monitorIndex;
-        this._snapAssistantThreshold =
-            54 * getMonitorScalingFactor(this._monitorIndex);
+        this._snapAssistantThreshold = 54 * getScalingFactorOf(this)[1];
 
         Settings.bind(
             Settings.KEY_ENABLE_BLUR_SNAP_ASSISTANT,
@@ -143,8 +139,7 @@ class SnapAssistContent extends St.BoxLayout {
     }
 
     private set snapAssistantThreshold(value: number) {
-        this._snapAssistantThreshold =
-            value * getMonitorScalingFactor(this._monitorIndex);
+        this._snapAssistantThreshold = value * getScalingFactorOf(this)[1];
     }
 
     private set snapAssistantAnimationTime(value: number) {
@@ -167,6 +162,8 @@ class SnapAssistContent extends St.BoxLayout {
     }
 
     private _applyStyle() {
+        // the inline style is cleared before reading the theme node, which
+        // would otherwise return the previously set inline values
         this.set_style(null);
 
         const [alreadyScaled, finalScalingFactor] = getScalingFactorOf(this);
@@ -175,13 +172,20 @@ class SnapAssistContent extends St.BoxLayout {
             (this.get_theme_node().get_length('padding-value') /
                 (alreadyScaled ? finalScalingFactor : 1));
 
+        // with the experimental blur disabled, leave the background to the
+        // 'popup-menu-content' theme node: external overrides such as themes
+        // or Blur My Shell then apply as they do on native popup menus
+        if (!this._blur) {
+            this.set_style(`padding: ${this._padding}px;`);
+            return;
+        }
+
         const backgroundColor = this.get_theme_node()
             .get_background_color()
             .copy();
-        const alpha = this._blur ? 0.7 : backgroundColor.alpha;
         this.set_style(`
             padding: ${this._padding}px;
-            background-color: rgba(${backgroundColor.red}, ${backgroundColor.green}, ${backgroundColor.blue}, ${alpha}) !important;
+            background-color: rgba(${backgroundColor.red}, ${backgroundColor.green}, ${backgroundColor.blue}, 0.7) !important;
         `);
     }
 
@@ -423,7 +427,6 @@ export default class SnapAssist extends St.Widget {
     constructor(
         parent: Clutter.Actor,
         workArea: Mtk.Rectangle,
-        monitorIndex: number,
         scalingFactor?: number,
     ) {
         super();
@@ -432,7 +435,7 @@ export default class SnapAssist extends St.Widget {
         this.set_clip(0, 0, workArea.width, workArea.height);
         if (scalingFactor) enableScalingFactorSupport(this, scalingFactor);
 
-        this._content = new SnapAssistContent(this, monitorIndex);
+        this._content = new SnapAssistContent(this);
     }
 
     public set workArea(newWorkArea: Mtk.Rectangle) {
