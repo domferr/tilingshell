@@ -21,8 +21,8 @@
     "build:translations": "for file in $(ls translations/*.po); do mkdir -p resources/locale/$(basename $file .po)/LC_MESSAGES; msgfmt -c $file -o resources/locale/$(basename $file .po)/LC_MESSAGES/tilingshell.mo; done",
     "create:translations": "rm -f translations/tilingshell@ferrarodomenico.com.pot && xgettext --from-code=UTF-8 --output=translations/tilingshell@ferrarodomenico.com.pot --language=javascript --force-po $(find ./dist -name '*.js')",
     "merge:translations": "for file in translations/*.po; do msgattrib --no-fuzzy --output-file=$file $file && msgmerge --update --no-fuzzy-matching --previous -N $file translations/tilingshell@ferrarodomenico.com.pot --backup=none; done",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
+    "lint": "eslint src test",
+    "lint:fix": "eslint src test --fix",
     "lint:build": "eslint dist dist_legacy --fix",
     "prettier:check": "prettier --check \"**/*.{ts,scss}\"",
     "prettier:fix": "prettier --write \"**/*.{ts,scss}\"",
@@ -36,7 +36,8 @@
     "vm:halt:gnome47": "vagrant halt gnome47",
     "dev:vm:gnome49": "npm run vm:sync gnome49; vagrant up gnome49",
     "vm:destroy:gnome49": "vagrant destroy gnome49",
-    "vm:halt:gnome49": "vagrant halt gnome49"
+    "vm:halt:gnome49": "vagrant halt gnome49",
+    "test": "tsx --test \"test/**/*.test.ts\""
   },
   "devDependencies": {
     "@babel/generator": "^7.28.3",
@@ -50,6 +51,7 @@
     "@typescript-eslint/parser": "^8.48.0",
     "glob": "^13.0.0",
     "prettier": "^3.7.3",
+    "tsx": "^4.23.12",
     "typescript": "^5.9.2"
   },
   "dependencies": {

@@ -300,6 +300,10 @@ async function processLegacyFiles(files) {
     }));
 }
 
+// Unit tests run under `node --test` and import node:test, which does not exist
+// in GJS — they must never reach the built extension.
+
+
 // build extension
 build({
     logLevel: "info",
