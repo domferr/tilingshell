@@ -343,6 +343,15 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         );
         behaviourGroup.add(syncLayoutRow);
 
+        const dynamicTilingRow = this._buildSwitchRow(
+            Settings.KEY_ENABLE_DYNAMIC_TILING,
+            _('Enable dynamic tiling'),
+            _(
+                'Allow windows to be dynamically tiled and untiled based on your layouts and the number of windows in the workspace',
+            ),
+        );
+        behaviourGroup.add(dynamicTilingRow);
+
         // Screen Edges section
         const activeScreenEdgesGroup = new Adw.PreferencesGroup({
             title: _('Screen Edges'),
