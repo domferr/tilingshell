@@ -2,14 +2,15 @@
 # Copyright (C) 2025 THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # Rodrigo Mantoan <rodrigo@mantoan.dev>, 2025.
+# Marcos Augusto <contato@noctismkt.com.br>, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Tiling Shell\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-19 20:46+0200\n"
-"PO-Revision-Date: 2025-02-18 10:20-0300\n"
-"Last-Translator: Rodrigo Mantoan <rodrigo@mantoan.dev>\n"
+"PO-Revision-Date: 2026-12-08 14:30-0300\n"
+"Last-Translator: Marcos Augusto <contato@noctismkt.com.br>\n"
 "Language-Team: Portuguese\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
@@ -20,11 +21,11 @@ msgstr ""
 
 #: dist/components/altTab/MultipleWindowsIcon.js:42
 msgid "Tiled windows"
-msgstr ""
+msgstr "Janelas encaixadas"
 
 #: dist/components/editor/editorDialog.js:36
 msgid "Select the layout to edit"
-msgstr "Selecione o layout para editar"
+msgstr "Escolha o layout que quer editar"
 
 #: dist/components/editor/editorDialog.js:90
 msgid "Close"
@@ -32,19 +33,19 @@ msgstr "Fechar"
 
 #: dist/components/editor/editorDialog.js:117
 msgid "to split a tile"
-msgstr "para dividir um mosaico"
+msgstr "divide o espaço em dois"
 
 #: dist/components/editor/editorDialog.js:156
 msgid "to split a tile vertically"
-msgstr "para dividir um mosaico verticalmente"
+msgstr "divide o espaço em dois na vertical"
 
 #: dist/components/editor/editorDialog.js:176
 msgid "to delete a tile"
-msgstr "para excluir um mosaico"
+msgstr "apaga o espaço (o vizinho ocupa a área)"
 
 #: dist/components/editor/editorDialog.js:200
 msgid "use the indicator button to save or cancel"
-msgstr "use o botão indicador para salvar ou cancelar"
+msgstr "use o botão do indicador no painel para salvar ou cancelar"
 
 #: dist/components/editor/editorDialog.js:218
 msgid "How to use the editor"
@@ -52,23 +53,23 @@ msgstr "Como usar o editor"
 
 #: dist/components/editor/editorDialog.js:227
 msgid "Start editing"
-msgstr "Iniciar edição"
+msgstr "Começar a editar"
 
 #: dist/components/window_menu/overriddenWindowMenu.js:120
 msgid "Move to best tile"
-msgstr ""
+msgstr "Mover para o melhor espaço livre"
 
 #: dist/components/window_menu/overriddenWindowMenu.js:140
 msgid "Move to leftmost tile"
-msgstr "Mover para o mosaico mais à esquerda"
+msgstr "Mover para o espaço mais à esquerda"
 
 #: dist/components/window_menu/overriddenWindowMenu.js:159
 msgid "Move to rightmost tile"
-msgstr "Mover para o mosaico mais à direita"
+msgstr "Mover para o espaço mais à direita"
 
 #: dist/indicator/defaultMenu.js:43
 msgid "Monitor"
-msgstr ""
+msgstr "Monitor"
 
 #: dist/indicator/defaultMenu.js:298
 msgid "Edit Layouts"
@@ -84,7 +85,7 @@ msgstr "Menu"
 
 #: dist/indicator/editingMenu.js:26
 msgid "Info"
-msgstr "Informações"
+msgstr "Ajuda"
 
 #: dist/indicator/editingMenu.js:33 dist/prefs.js:425 dist/prefs.js:821
 msgid "Save"
@@ -105,71 +106,80 @@ msgstr "Aparência"
 
 #: dist/prefs.js:65
 msgid "Configure the appearance of Tiling Shell"
-msgstr "Configurar a aparência do Tiling Shell"
+msgstr "Visual das janelas encaixadas e dos elementos do Tiling Shell"
 
 #: dist/prefs.js:70
 msgid "Show Indicator"
-msgstr "Mostrar indicador"
+msgstr "Mostrar ícone no painel"
 
 #: dist/prefs.js:71
 msgid "Whether to show the panel indicator"
-msgstr "Se deve mostrar o indicador no painel"
+msgstr ""
+"Ícone na barra superior para trocar de layout e abrir o editor. Desligado, "
+"isso só fica acessível por estas configurações"
 
 #: dist/prefs.js:76
 msgid "Inner gaps"
-msgstr "Espaçamentos internos"
+msgstr "Espaço entre janelas"
 
 #: dist/prefs.js:77
 msgid "Gaps between windows"
-msgstr "Espaçamento entre janelas"
+msgstr "Distância, em pixels, entre janelas encaixadas lado a lado"
 
 #: dist/prefs.js:82
 msgid "Outer gaps"
-msgstr "Espacamentos externos"
+msgstr "Espaço até a borda da tela"
 
 #: dist/prefs.js:83
 msgid "Gaps between a window and the monitor borders"
-msgstr "Espaçamento entre a janela e as bordas do monitor"
+msgstr ""
+"Distância, em pixels, entre as janelas encaixadas e as bordas do monitor"
 
 #: dist/prefs.js:87
 msgid "Blur (experimental feature)"
-msgstr "Desfoque (recurso experimental)"
+msgstr "Desfoque (experimental)"
 
 #: dist/prefs.js:89
 msgid "Apply blur effect to Snap Assistant and tile previews"
-msgstr "Aplicar efeito de desfoque ao Snap Assistant e às pré-visualizações"
+msgstr ""
+"Desfoca o fundo do Assistente de encaixe e da prévia do espaço. Pode pesar "
+"em máquinas modestas"
 
 #: dist/prefs.js:95
 msgid "Snap Assistant threshold"
-msgstr "Limites do Snap Assistant"
+msgstr "Distância para abrir o Assistente de encaixe"
 
 #: dist/prefs.js:97
 msgid "Minimum distance from the Snap Assistant to the pointer to open it"
-msgstr "Distância mínima do Snap Assistant até o ponteiro para ativá-lo"
+msgstr ""
+"Quão perto, em pixels, o ponteiro precisa chegar do topo da tela, arrastando "
+"uma janela, para o Assistente de encaixe abrir"
 
 #: dist/prefs.js:106
 msgid "Snap Assistant"
-msgstr "Snap Assistant"
+msgstr "Assistente de encaixe"
 
 #: dist/prefs.js:107
 msgid "Apply blur effect to Snap Assistant"
-msgstr "Aplicar efeito de desfoque ao Snap Assistant"
+msgstr "Desfoca o fundo do painel de layouts que aparece no topo da tela"
 
 #: dist/prefs.js:113
 msgid "Selected tile preview"
-msgstr "Pré-visualização do mosaico selecionado"
+msgstr "Prévia do espaço escolhido"
 
 #: dist/prefs.js:114
 msgid "Apply blur effect to selected tile preview"
-msgstr "Aplicar efeito de desfoque à pré-visualização do mosaico selecionado"
+msgstr "Desfoca o fundo do retângulo que mostra onde a janela vai ficar"
 
 #: dist/prefs.js:118
 msgid "Window border"
-msgstr "Borda da janela"
+msgstr "Borda da janela ativa"
 
 #: dist/prefs.js:119 dist/prefs.js:126
 msgid "Show a border around focused window"
-msgstr "Exibir uma borda ao redor da janela focada"
+msgstr ""
+"Desenha uma borda colorida em volta da janela que está em foco, para saber "
+"onde vai o que você digita"
 
 #: dist/prefs.js:125
 msgid "Enable"
@@ -177,19 +187,21 @@ msgstr "Ativar"
 
 #: dist/prefs.js:132
 msgid "Smart border radius"
-msgstr "Raio de borda inteligente"
+msgstr "Cantos da borda automáticos"
 
 #: dist/prefs.js:133
 msgid "Dynamically adapt to the window's actual border radius"
 msgstr ""
+"Arredonda a borda conforme os cantos de cada janela. Desligado, usa sempre o "
+"mesmo arredondamento"
 
 #: dist/prefs.js:139
 msgid "Width"
-msgstr "Largura"
+msgstr "Espessura"
 
 #: dist/prefs.js:140
 msgid "The size of the border"
-msgstr "O tamanho da borda"
+msgstr "Espessura da borda, em pixels"
 
 #: dist/prefs.js:149
 msgid "Border color"
@@ -197,7 +209,7 @@ msgstr "Cor da borda"
 
 #: dist/prefs.js:150
 msgid "Choose the color of the border"
-msgstr "Escolha a cor da borda"
+msgstr "Use a cor de destaque do sistema ou escolha outra"
 
 #: dist/prefs.js:166
 msgid "Animations"
@@ -205,23 +217,26 @@ msgstr "Animações"
 
 #: dist/prefs.js:167
 msgid "Customize animations"
-msgstr "Personalizar animações"
+msgstr "Duração das animações. Use 0 para desligar uma animação"
 
 #: dist/prefs.js:173
 msgid "Snap assistant animation time"
-msgstr "Tempo de animação do Snap Assistant"
+msgstr "Duração da animação do Assistente de encaixe"
 
 #: dist/prefs.js:174
 msgid "The snap assistant animation time in milliseconds"
-msgstr "O tempo de animação do Snap Assistant em milissegundos"
+msgstr ""
+"Tempo, em milissegundos, que o painel do Assistente leva para aparecer e "
+"sumir"
 
 #: dist/prefs.js:182
 msgid "Tiles animation time"
-msgstr "Tempo de animação dos mosaicos"
+msgstr "Duração da animação dos espaços"
 
 #: dist/prefs.js:183
 msgid "The tiles animation time in milliseconds"
-msgstr "O tempo de animação dos mosaicos em milissegundos"
+msgstr ""
+"Tempo, em milissegundos, das prévias de espaço e da janela indo para o lugar"
 
 #: dist/prefs.js:189
 msgid "Behaviour"
@@ -229,171 +244,191 @@ msgstr "Comportamento"
 
 #: dist/prefs.js:190
 msgid "Configure the behaviour of Tiling Shell"
-msgstr "Configurar o comportamento do Tiling Shell"
+msgstr "Como as janelas são encaixadas, ao arrastar e automaticamente"
 
 #: dist/prefs.js:195
 msgid "Enable Snap Assistant"
-msgstr "Ativar Snap Assistant"
+msgstr "Ativar o Assistente de encaixe"
 
 #: dist/prefs.js:196
 msgid "Move the window on top of the screen to snap assist it"
-msgstr "Mover a janela para o topo da tela para ativar o Snap Assistant"
+msgstr ""
+"Ao arrastar uma janela até o topo da tela, abre um painel com seus layouts. "
+"Solte a janela sobre um espaço para encaixá-la ali"
 
 #: dist/prefs.js:201
 msgid "Sync layout when tiling with Snap Assistant"
-msgstr ""
+msgstr "Trocar o layout ao usar o Assistente de encaixe"
 
 #: dist/prefs.js:203
 msgid ""
 "Change the active layout to match the layout used when tiling a window with "
 "Snap Assistant"
 msgstr ""
+"Se você soltar a janela num layout diferente do atual, ele vira o layout "
+"ativo da área de trabalho"
 
 #: dist/prefs.js:214
 msgid "Enable Tiling System"
-msgstr "Ativar sistema de mosaicos"
+msgstr "Ativar o encaixe ao arrastar"
 
 #: dist/prefs.js:215
 msgid "Hold the activation key while moving a window to tile it"
-msgstr "Segure a tecla de ativação ao mover uma janela para mosaicar"
+msgstr ""
+"Segure a tecla escolhida enquanto arrasta uma janela: os espaços do layout "
+"aparecem e a janela encaixa onde você soltar"
 
 #: dist/prefs.js:223
 msgid "Tiling System deactivation key"
-msgstr "Tecla de desativação do sistema de mosaicos"
+msgstr "Tecla para arrastar sem encaixar"
 
 #: dist/prefs.js:225
 msgid ""
 "Hold the deactivation key while moving a window to deactivate the tiling "
 "system"
 msgstr ""
-"Mantenha pressionada a tecla de desativação enquanto move uma janela para "
-"desativar o sistema de mosaicos"
+"Segure esta tecla enquanto arrasta para mover a janela livremente, sem "
+"encaixe, só naquele movimento"
 
 #: dist/prefs.js:233
 msgid "Span multiple tiles"
-msgstr "Expandir para múltiplos mosaicos"
+msgstr "Ocupar vários espaços"
 
 #: dist/prefs.js:234
 msgid "Hold the activation key to span multiple tiles"
-msgstr "Segure a tecla de ativação para expandir para múltiplos mosaicos"
+msgstr ""
+"Durante o encaixe ao arrastar, segure esta tecla para a janela ocupar mais "
+"de um espaço: a área cresce conforme você move o ponteiro"
 
 #: dist/prefs.js:243
 msgid "Enable Auto Tiling"
-msgstr "Ativar mosaico automático"
+msgstr "Ativar o encaixe automático"
 
 #: dist/prefs.js:244
 msgid "Automatically tile new windows to the best tile"
-msgstr "Organizar automaticamente novas janelas no melhor mosaico"
+msgstr ""
+"Toda janela nova abre já encaixada no espaço livre mais adequado do layout"
 
 #: dist/prefs.js:249
 msgid "Enable auto-resize of the complementing tiled windows"
-msgstr ""
-"Ativar redimensionamento automático das janelas em mosaico complementares"
+msgstr "Redimensionar as janelas vizinhas juntas"
 
 #: dist/prefs.js:251
 msgid ""
 "When a tiled window is resized, auto-resize the other tiled windows near it"
 msgstr ""
-"Quando uma janela em mosaico for redimensionada, redimensione "
-"automaticamente as outras próximas"
+"Ao redimensionar uma janela encaixada, as vizinhas encolhem ou crescem para "
+"não sobrar buraco nem sobreposição"
 
 #: dist/prefs.js:257
 msgid "Restore window size"
-msgstr "Restaurar tamanho da janela"
+msgstr "Restaurar o tamanho ao desencaixar"
 
 #: dist/prefs.js:259
 msgid "Whether to restore the windows to their original size when untiled"
 msgstr ""
-"Se as janelas devem ser restauradas ao tamanho original ao serem desanexadas"
+"Ao tirar uma janela do encaixe, ela volta ao tamanho que tinha antes de ser "
+"encaixada"
 
 #: dist/prefs.js:265
 msgid "Add snap assistant and auto-tile buttons to window menu"
-msgstr ""
-"Adicionar botões do Snap Assistant e mosaico automático ao menu da janela"
+msgstr "Opções de encaixe no menu da janela"
 
 #: dist/prefs.js:267
 msgid ""
 "Add snap assistant and auto-tile buttons in the menu that shows up when you "
 "right click on a window title"
 msgstr ""
-"Adiciona os botões do Snap Assistant e mosaico automático no menu exibido ao "
-"clicar com o botão direito no título da janela"
+"Clique com o botão direito no título de uma janela para ver os layouts e as "
+"opções de mover para o melhor espaço, o mais à esquerda ou o mais à direita"
 
 #: dist/prefs.js:273
 msgid "Add tiled windows to ALT+TAB menu"
-msgstr ""
+msgstr "Grupo de janelas encaixadas no Alt+Tab"
 
 #: dist/prefs.js:275
 msgid ""
 "Add the tiled windows to the ALT+TAB menu to open all the tiled windows at "
 "once"
 msgstr ""
+"Acrescenta ao Alt+Tab um item que traz para a frente, de uma vez, todas as "
+"janelas encaixadas"
 
 #: dist/prefs.js:281
 msgid "Raise tiled windows together"
-msgstr ""
+msgstr "Trazer as janelas encaixadas juntas"
 
 #: dist/prefs.js:283
 msgid ""
 "When one tiled window is raised, raise all tiled windows into the foreground "
 "together"
 msgstr ""
+"Ao clicar ou alternar para uma janela encaixada, todas as outras encaixadas "
+"vêm para a frente junto com ela"
 
 #: dist/prefs.js:289
 msgid "Raise tiled windows together: limit to current display"
-msgstr ""
+msgstr "Trazer juntas só no mesmo monitor"
 
 #: dist/prefs.js:291
 msgid ""
 "When raising tiled windows together, only raise tiled windows on the same "
 "display as the window being raised"
 msgstr ""
+"Com a opção acima ligada, só vêm para a frente as janelas encaixadas do "
+"mesmo monitor"
 
 #: dist/prefs.js:302
 msgid "Sync layout across workspaces"
-msgstr ""
+msgstr "Mesmo layout em todas as áreas de trabalho"
 
 #: dist/prefs.js:304
 msgid ""
 "When a layout is selected, apply it to all workspaces instead of just the "
 "active one"
 msgstr ""
+"Ao escolher um layout, ele passa a valer em todas as áreas de trabalho. "
+"Desligado, cada área guarda o seu"
 
 #: dist/prefs.js:309
 msgid "Screen Edges"
-msgstr "Bordes da tela"
+msgstr "Encaixe nas bordas da tela"
 
 #: dist/prefs.js:311
 msgid ""
 "Drag windows against the top, left and right screen edges to resize them"
 msgstr ""
-"Arraste as janelas para as bordas superior, esquerda e direita da tela para "
-"redimensioná-las"
+"Arraste uma janela até a borda esquerda, direita ou superior da tela para "
+"ela ocupar aquela parte"
 
 #: dist/prefs.js:325
 msgid "Drag against top edge to maximize window"
-msgstr "Arrastar para a borda superior para maximizar a janela"
+msgstr "Maximizar ao arrastar até o topo"
 
 #: dist/prefs.js:326
 msgid "Drag windows against the top edge to maximize them"
-msgstr "Arraste as janelas para a borda superior para maximizá-las"
+msgstr "Soltar uma janela na borda superior da tela a maximiza"
 
 #: dist/prefs.js:335
 msgid "Quarter tiling activation area"
-msgstr "Área de ativação de mosaico em quatro partes"
+msgstr "Tamanho dos cantos"
 
 #: dist/prefs.js:336
 #, javascript-format
 msgid "Activation area to trigger quarter tiling (%% of the screen)"
 msgstr ""
+"Tamanho da área de cada canto, em porcentagem da tela. Soltar a janela ali a "
+"encaixa em um quarto da tela"
 
 #: dist/prefs.js:352
 msgid "Edge tiling offset"
-msgstr ""
+msgstr "Sensibilidade das bordas"
 
 #: dist/prefs.js:353
 msgid "Offset from the screen edge to trigger edge tiling (in pixels)"
 msgstr ""
+"A quantos pixels da borda o ponteiro precisa chegar para ativar o encaixe na "
+"borda"
 
 #: dist/prefs.js:375
 msgid "Windows suggestions"
@@ -401,36 +436,41 @@ msgstr "Sugestões de janelas"
 
 #: dist/prefs.js:376
 msgid "Enable and disable windows suggestions"
-msgstr "Ativar e desativar sugestões de janelas"
+msgstr ""
+"Depois de encaixar uma janela, mostra miniaturas das outras abertas para "
+"preencher os espaços vazios com um clique"
 
 #: dist/prefs.js:381
 msgid "Enable window suggestions for the tiling system"
-msgstr "Ativar sugestões de janelas para o sistema de mosaicos"
+msgstr "Sugerir janelas no encaixe ao arrastar"
 
 #: dist/prefs.js:383
 msgid ""
 "Provides smart suggestions to fill empty tiles when using the tiling system"
 msgstr ""
-"Fornece sugestões inteligentes para preencher espaços vazios ao usar o "
-"sistema de mosaicos"
+"Após encaixar com a tecla de ativação, sugere janelas para os espaços que "
+"ficaram vazios"
 
 #: dist/prefs.js:389
 msgid "Enable window suggestions for the snap assistant"
-msgstr "Ativar sugestões de janelas para o Snap Assistant"
+msgstr "Sugerir janelas no Assistente de encaixe"
 
 #: dist/prefs.js:391
 msgid ""
 "Offers suggestions to populate empty tiles when using the snap assistant"
 msgstr ""
-"Oferece sugestões para preencher espaços vazios ao usar o Snap Assistant"
+"Após encaixar pelo painel no topo da tela, sugere janelas para os espaços "
+"que ficaram vazios"
 
 #: dist/prefs.js:397
 msgid "Enable window suggestions for screen edge tiling"
-msgstr ""
+msgstr "Sugerir janelas no encaixe pelas bordas"
 
 #: dist/prefs.js:399
 msgid "Suggests windows to occupy empty tiles when tiling to screen edges"
 msgstr ""
+"Após encaixar arrastando até uma borda ou canto, sugere janelas para o "
+"restante da tela"
 
 #: dist/prefs.js:405
 msgid "Layouts"
@@ -438,7 +478,7 @@ msgstr "Layouts"
 
 #: dist/prefs.js:406
 msgid "Configure the layouts of Tiling Shell"
-msgstr "Configurar os layouts do Tiling Shell"
+msgstr "Os modelos de divisão da tela em espaços"
 
 #: dist/prefs.js:410 dist/prefs.js:411
 msgid "Edit layouts"
@@ -446,7 +486,7 @@ msgstr "Editar layouts"
 
 #: dist/prefs.js:412
 msgid "Open the layouts editor"
-msgstr "Abrir o editor de layouts"
+msgstr "Abre o editor para criar, alterar ou apagar layouts"
 
 #: dist/prefs.js:417 dist/prefs.js:418 dist/prefs.js:422
 msgid "Export layouts"
@@ -454,7 +494,8 @@ msgstr "Exportar layouts"
 
 #: dist/prefs.js:419
 msgid "Export layouts to a file"
-msgstr "Exportar layouts para um arquivo"
+msgstr ""
+"Salva seus layouts num arquivo, para backup ou para usar em outro computador"
 
 #: dist/prefs.js:471 dist/prefs.js:472
 msgid "Import layouts"
@@ -462,11 +503,12 @@ msgstr "Importar layouts"
 
 #: dist/prefs.js:473
 msgid "Import layouts from a file"
-msgstr "Importar layouts de um arquivo"
+msgstr ""
+"Acrescenta aos seus layouts os que estiverem num arquivo exportado antes"
 
 #: dist/prefs.js:476
 msgid "Select layouts file"
-msgstr "Selecionar arquivo de layouts"
+msgstr "Escolha o arquivo de layouts"
 
 #: dist/prefs.js:479 dist/prefs.js:876
 msgid "Open"
@@ -474,11 +516,11 @@ msgstr "Abrir"
 
 #: dist/prefs.js:527 dist/prefs.js:528
 msgid "Reset layouts"
-msgstr "Redefinir layouts"
+msgstr "Restaurar layouts"
 
 #: dist/prefs.js:529
 msgid "Bring back the default layouts"
-msgstr "Restaurar layouts padrão"
+msgstr "Apaga seus layouts e volta aos que vêm com a extensão"
 
 #: dist/prefs.js:542
 msgid "Keybindings"
@@ -486,191 +528,199 @@ msgstr "Atalhos de teclado"
 
 #: dist/prefs.js:544
 msgid "Use hotkeys to perform actions on the focused window"
-msgstr "Use atalhos de teclado para realizar ações na janela focada"
+msgstr ""
+"Atalhos que agem sobre a janela em foco. Desligado, nenhum dos atalhos "
+"abaixo funciona"
 
 #: dist/prefs.js:562
 msgid "Move window to right tile"
-msgstr "Mover a janela para o mosaico da direita"
+msgstr "Mover para o espaço à direita"
 
 #: dist/prefs.js:564
 msgid "Move the focused window to the tile on its right"
-msgstr "Mover a janela focada para o mosaico à sua direita"
+msgstr "Encaixa a janela em foco no espaço à direita"
 
 #: dist/prefs.js:573
 msgid "Move window to left tile"
-msgstr "Mover a janela para o mosaico da esquerda"
+msgstr "Mover para o espaço à esquerda"
 
 #: dist/prefs.js:574
 msgid "Move the focused window to the tile on its left"
-msgstr "Mover a janela focada para o mosaico à sua esquerda"
+msgstr "Encaixa a janela em foco no espaço à esquerda"
 
 #: dist/prefs.js:580
 msgid "Move window to tile above"
-msgstr "Mover a janela para o mosaico acima"
+msgstr "Mover para o espaço acima"
 
 #: dist/prefs.js:581
 msgid "Move the focused window to the tile above"
-msgstr "Mover a janela focada para o mosaico acima"
+msgstr "Encaixa a janela em foco no espaço acima"
 
 #: dist/prefs.js:587
 msgid "Move window to tile below"
-msgstr "Mover a janela para o mosaico abaixo"
+msgstr "Mover para o espaço abaixo"
 
 #: dist/prefs.js:588
 msgid "Move the focused window to the tile below"
-msgstr "Mover a janela focada para o mosaico abaixo"
+msgstr "Encaixa a janela em foco no espaço abaixo"
 
 #: dist/prefs.js:594
 msgid "Span window to right tile"
-msgstr "Expandir a janela para o mosaico da direita"
+msgstr "Esticar até o espaço à direita"
 
 #: dist/prefs.js:595
 msgid "Span the focused window to the tile on its right"
-msgstr "Expandir a janela focada para o mosaico à sua direita"
+msgstr "A janela passa a ocupar também o espaço à direita"
 
 #: dist/prefs.js:601
 msgid "Span window to left tile"
-msgstr "Expandir a janela para o mosaico da esquerda"
+msgstr "Esticar até o espaço à esquerda"
 
 #: dist/prefs.js:602
 msgid "Span the focused window to the tile on its left"
-msgstr "Expandir a janela focada para o mosaico à sua esquerda"
+msgstr "A janela passa a ocupar também o espaço à esquerda"
 
 #: dist/prefs.js:608
 msgid "Span window above"
-msgstr "Expandir a janela acima"
+msgstr "Esticar até o espaço acima"
 
 #: dist/prefs.js:609
 msgid "Span the focused window to the tile above"
-msgstr "Expandir a janela focada para o mosaico acima"
+msgstr "A janela passa a ocupar também o espaço acima"
 
 #: dist/prefs.js:615
 msgid "Span window down"
-msgstr "Expandir a janela abaixo"
+msgstr "Esticar até o espaço abaixo"
 
 #: dist/prefs.js:616
 msgid "Span the focused window to the tile below"
-msgstr "Expandir a janela focada para o mosaico abaixo"
+msgstr "A janela passa a ocupar também o espaço abaixo"
 
 #: dist/prefs.js:622
 msgid "Span window to all tiles"
-msgstr "Expandir a janela para todos os mosaicos"
+msgstr "Esticar por todos os espaços"
 
 #: dist/prefs.js:623
 msgid "Span the focused window to all the tiles"
-msgstr "Expande a janela focada para todos os mosaicos"
+msgstr ""
+"A janela ocupa todos os espaços do layout, como se estivesse maximizada, mas "
+"respeitando o espaçamento"
 
 #: dist/prefs.js:629
 msgid "Untile focused window"
-msgstr "Remover janela focada do mosaico"
+msgstr "Desencaixar a janela em foco"
 
 #: dist/prefs.js:636
 msgid "Untile all windows from current workspace"
-msgstr ""
+msgstr "Desencaixar todas as janelas desta área de trabalho"
 
 #: dist/prefs.js:644
 msgid "Move window to the center"
-msgstr "Mover a janela para o centro"
+msgstr "Centralizar a janela"
 
 #: dist/prefs.js:646
 msgid "Move the focused window to the center of the screen"
-msgstr "Move a janela focada para o centro da tela"
+msgstr "Coloca a janela em foco no meio da tela"
 
 #: dist/prefs.js:655
 msgid "Focus window to the right"
-msgstr "Focar janela à direita"
+msgstr "Focar a janela à direita"
 
 #: dist/prefs.js:657
 msgid "Focus the window to the right of the current focused window"
-msgstr "Foca a janela à direita da janela focada"
+msgstr "Passa o foco para a janela à direita da atual"
 
 #: dist/prefs.js:664
 msgid "Focus window to the left"
-msgstr "Focar janela à esquerda"
+msgstr "Focar a janela à esquerda"
 
 #: dist/prefs.js:665
 msgid "Focus the window to the left of the current focused window"
-msgstr "Foca a janela à esquerda da janela focada "
+msgstr "Passa o foco para a janela à esquerda da atual"
 
 #: dist/prefs.js:671
 msgid "Focus window above"
-msgstr "Focar janela acima"
+msgstr "Focar a janela acima"
 
 #: dist/prefs.js:672
 msgid "Focus the window above the current focused window"
-msgstr "Foca a janela acima da janela focada"
+msgstr "Passa o foco para a janela acima da atual"
 
 #: dist/prefs.js:678
 msgid "Focus window below"
-msgstr "Focar janela abaixo"
+msgstr "Focar a janela abaixo"
 
 #: dist/prefs.js:679
 msgid "Focus the window below the current focused window"
-msgstr "Foca a janela abaixo da janela focada"
+msgstr "Passa o foco para a janela abaixo da atual"
 
 #: dist/prefs.js:685
 msgid "Focus next window"
-msgstr "Focar próxima janela"
+msgstr "Focar a próxima janela"
 
 #: dist/prefs.js:686
 msgid "Focus the window next to the current focused window"
-msgstr "Focar a próxima janela adjacente à que está atualmente em foco"
+msgstr "Passa o foco para a próxima janela, em sequência"
 
 #: dist/prefs.js:692
 msgid "Focus previous window"
-msgstr "Focar janela anterior"
+msgstr "Focar a janela anterior"
 
 #: dist/prefs.js:693
 msgid "Focus the window prior to the current focused window"
-msgstr "Focar a janela anterior à que está atualmente em foco"
+msgstr "Passa o foco para a janela anterior, em sequência"
 
 #: dist/prefs.js:699
 msgid "Highlight focused window"
-msgstr ""
+msgstr "Destacar a janela em foco"
 
 #: dist/prefs.js:701
 msgid "Minimize all the other windows and show only the focused window"
-msgstr ""
+msgstr "Minimiza todas as outras janelas e deixa só a atual na tela"
 
 #: dist/prefs.js:708
 msgid "Cycle layouts"
-msgstr ""
+msgstr "Alternar layouts"
 
 #: dist/prefs.js:709
 msgid "Cycle through available workspace layouts"
-msgstr ""
+msgstr "Troca para o próximo layout da lista nesta área de trabalho"
 
 #: dist/prefs.js:739
 msgid "View and Customize all the Shortcuts"
-msgstr "Visualizar e Personalizar todos os Atalhos"
+msgstr "Ver e mudar todos os atalhos"
 
 #: dist/prefs.js:767 dist/prefs.js:768
 msgid "View and Customize Shortcuts"
-msgstr "Visualizar e Personalizar Atalhos"
+msgstr "Ver e mudar atalhos"
 
 #: dist/prefs.js:791
 msgid "Enable next/previous window focus to wrap around"
-msgstr "Permitir que o foco da janela seguinte/anterior se repita"
+msgstr "Dar a volta ao focar próxima/anterior"
 
 #: dist/prefs.js:793
 msgid "When focusing next or previous window, wrap around at the window edge"
-msgstr "Ao focar a janela seguinte ou anterior, envolva a borda da janela"
+msgstr ""
+"Ao chegar à última janela, o atalho de próxima volta para a primeira, e vice-"
+"versa"
 
 #: dist/prefs.js:799
 msgid "Restrict directional focus to tiled windows"
-msgstr ""
+msgstr "Focar por direção só entre encaixadas"
 
 #: dist/prefs.js:801
 msgid "When using directional focus navigation, only consider tiled windows"
 msgstr ""
+"Os atalhos de focar à direita, esquerda, acima e abaixo ignoram janelas "
+"flutuantes"
 
 #: dist/prefs.js:806
 msgid "Import, export and reset"
-msgstr "Importar, exportar e redefinir"
+msgstr "Importar, exportar e restaurar"
 
 #: dist/prefs.js:808
 msgid "Import, export and reset the settings of Tiling Shell"
-msgstr "Importar, exportar e redefinir as configurações do Tiling Shell"
+msgstr "Backup e restauração de todas as configurações do Tiling Shell"
 
 #: dist/prefs.js:813 dist/prefs.js:814
 msgid "Export settings"
@@ -678,7 +728,7 @@ msgstr "Exportar configurações"
 
 #: dist/prefs.js:815
 msgid "Export settings to a file"
-msgstr "Exporta as configurações para um arquivo"
+msgstr "Salva todas as configurações num arquivo de texto"
 
 #: dist/prefs.js:818
 msgid "Export settings to a text file"
@@ -690,23 +740,23 @@ msgstr "Arquivo de texto"
 
 #: dist/prefs.js:868 dist/prefs.js:869
 msgid "Import settings"
-msgstr "Importar configurações de um arquivo"
+msgstr "Importar configurações"
 
 #: dist/prefs.js:870
 msgid "Import settings from a file"
-msgstr "Importar configurações de um arquivo"
+msgstr "Aplica as configurações de um arquivo exportado antes"
 
 #: dist/prefs.js:873
 msgid "Select a text file to import from"
-msgstr "Selecionar um arquivo de texto para importar"
+msgstr "Escolha o arquivo de texto para importar"
 
 #: dist/prefs.js:915 dist/prefs.js:916
 msgid "Reset settings"
-msgstr "Redefinir configurações"
+msgstr "Restaurar configurações"
 
 #: dist/prefs.js:917
 msgid "Bring back the default settings"
-msgstr "Restaurar configurações padrão"
+msgstr "Volta todas as opções ao padrão de fábrica"
 
 #: dist/prefs.js:932
 msgid "Donate on ko-fi"
@@ -718,59 +768,61 @@ msgstr "Relatar um erro"
 
 #: dist/prefs.js:944
 msgid "Request a feature"
-msgstr "Solicitar um recurso"
+msgstr "Sugerir um recurso"
 
 #: dist/prefs.js:952
 msgid "Have issues, you want to suggest a new feature or contribute?"
-msgstr "Tem algum problema, deseja sugerir um novo recurso ou contribuir?"
+msgstr "Encontrou um problema, quer sugerir algo ou contribuir?"
 
 #: dist/prefs.js:959
 msgid "Open a new issue on"
-msgstr "Abrir um novo problema em"
+msgstr "Abra um chamado no"
 
 #: dist/prefs.js:1027
 msgid "Choose how windows snap to screen edges"
-msgstr ""
+msgstr "Como a janela se divide ao chegar à borda"
 
 #: dist/prefs.js:1042
 msgid "Default"
-msgstr ""
+msgstr "Padrão"
 
 #: dist/prefs.js:1043
 msgid "Follow quarters or screen halves"
-msgstr ""
+msgstr "Metades da tela nas laterais e quartos nos cantos, como no GNOME"
 
 #: dist/prefs.js:1048
 msgid "Adaptive"
-msgstr ""
+msgstr "Adaptável"
 
 #: dist/prefs.js:1049
 msgid "Follow corners of selected layout or screen halves"
 msgstr ""
+"Nos cantos, usa os espaços do canto do seu layout. Nas laterais, metades da "
+"tela"
 
 #: dist/prefs.js:1054
 msgid "Granular"
-msgstr ""
+msgstr "Pelo layout"
 
 #: dist/prefs.js:1055
 msgid "Follow currently selected layout"
-msgstr ""
+msgstr "A janela vai para o espaço do layout atual que estiver junto da borda"
 
 #: dist/prefs.js:1160
 msgid "Right Mouse Button"
-msgstr ""
+msgstr "Botão direito do mouse"
 
 #: dist/prefs.js:1162
 msgid "(None)"
-msgstr ""
+msgstr "(Nenhuma)"
 
 #: dist/prefs.js:1246
 msgid "Choose custom color"
-msgstr ""
+msgstr "Escolher outra cor"
 
 #: dist/prefs.js:1247
 msgid "Use system accent color"
-msgstr ""
+msgstr "Usar a cor de destaque do sistema"
 
 #: dist/prefs.js:1301 dist/prefs.js:1328
 msgid "New accelerator…"
@@ -778,4 +830,4 @@ msgstr "Novo atalho…"
 
 #: dist/prefs.js:1331
 msgid "Use Backspace to clear"
-msgstr "Pressione Backspace para limpar"
+msgstr "Backspace apaga o atalho"
