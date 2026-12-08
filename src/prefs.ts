@@ -23,6 +23,7 @@ import { Gtk, Adw, Gio, GLib, Gdk, GObject } from './gi/prefs';
 import Settings from './settings/settings';
 import { EdgeTilingMode, ActivationKey } from './settings/settings';
 import { logger } from './utils/logger';
+import { buildBackwardShortcut } from './utils/shortcuts';
 import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import Layout from './components/layout/Layout';
 import SettingsExport from './settings/settingsExport';
@@ -1603,7 +1604,9 @@ const ShortcutSettingButton = class extends Gtk.Button {
         this._gioSettings.set_strv(this._settingsKey, [this.shortcut]);
         if (this._backwardKey) {
             // also update the backward settings key by prepending <Shift>
-            this._gioSettings.set_strv(this._backwardKey, [`<Shift>${this.shortcut}`]);
+            this._gioSettings.set_strv(this._backwardKey, [
+                buildBackwardShortcut(this.shortcut),
+            ]);
         }
         this.emit('changed', this.shortcut);
     }
