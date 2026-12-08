@@ -348,7 +348,11 @@ export default class LayoutEditor extends St.Widget {
         groupId?: number,
     ): Slider {
         if (!groupId) {
-            const groups = this._sliders.map((slider) => slider.groupId).sort();
+            // sort numerically: the default sort is lexicographic, which
+            // puts 10 before 2 and makes the gap search reuse an existing id
+            const groups = this._sliders
+                .map((slider) => slider.groupId)
+                .sort((a, b) => a - b);
             groupId = groups.length === 0 ? 1 : groups[groups.length - 1] + 1;
             for (let i = 1; i < groups.length; i++) {
                 if (groups[i - 1] + 1 < groups[i]) {
