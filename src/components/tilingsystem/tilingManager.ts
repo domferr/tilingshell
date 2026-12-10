@@ -170,14 +170,14 @@ export class TilingManager {
             Settings,
             Settings.KEY_SETTING_SELECTED_LAYOUTS,
             () => {
-                const ws = global.workspaceManager.get_active_workspace();
-                if (!ws) return;
-
-                const layout = GlobalState.get().getSelectedLayoutOfMonitor(
-                    this._monitor.index,
-                    ws.index(),
-                );
-                this._workspaceTilingLayout.get(ws)?.relayout({ layout });
+                // A synchronized selection also changes inactive workspaces.
+                this._workspaceTilingLayout.forEach((tilingLayout, ws) => {
+                    const layout = GlobalState.get().getSelectedLayoutOfMonitor(
+                        this._monitor.index,
+                        ws.index(),
+                    );
+                    tilingLayout.relayout({ layout });
+                });
             },
         );
         this._signals.connect(
