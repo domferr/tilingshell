@@ -31,6 +31,7 @@ import TilingShellWindowManager from '../../components/windowManager/tilingShell
 import TilingLayoutWithSuggestions from '../windowsSuggestions/tilingLayoutWithSuggestions';
 import {
     getDefaultSeat,
+    isWindowBeingUnmanaged,
     maximizeWindow,
     unmaximizeWindow,
 } from '../../utils/gnomesupport';
@@ -929,7 +930,14 @@ export class TilingManager {
         // disable snap assistance
         this._snapAssistingInfo.update(undefined);
 
+        // The grab can end because the application closed the window while it
+        // was being dragged (e.g. a browser merging a dragged-out tab back into
+        // another window). Such a window must be neither maximized nor tiled:
+        // doing so crashes GNOME Shell. See isWindowBeingUnmanaged().
+        const windowBeingUnmanaged = isWindowBeingUnmanaged(window);
+
         if (
+            !windowBeingUnmanaged &&
             this._edgeTilingManager.isPerformingEdgeTiling() &&
             this._edgeTilingManager.needMaximize() &&
             window.can_maximize()
@@ -939,6 +947,8 @@ export class TilingManager {
         // disable edge-tiling
         const wasEdgeTiling = this._edgeTilingManager.isPerformingEdgeTiling();
         this._edgeTilingManager.abortEdgeTiling();
+
+        if (windowBeingUnmanaged) return;
 
         const canShowTilingSuggestions =
             (wasSnapAssistingLayout &&
