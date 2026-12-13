@@ -35,13 +35,30 @@ export function getEventCoords(event: any): number[] {
     return event.get_coords ? event.get_coords() : [event.x, event.y]; // GNOME 40-44
 }
 
+// A window that has no monitor and no workspace is being unmanaged: its
+// application is closing it. This can happen while Tiling Shell still acts on
+// the window, e.g. when the app destroys the window during a move grab (a
+// browser merging a dragged-out tab back into another window does exactly
+// this) and the grab ends inside the top-edge maximize zone.
+// Maximizing or unmaximizing such a window crashes GNOME Shell with SIGSEGV
+// inside meta_window_maximize(), which ends the whole session on Wayland.
+export function isWindowBeingUnmanaged(window: Meta.Window): boolean {
+    return window.get_monitor() < 0 || !window.get_workspace();
+}
+
 export function maximizeWindow(window: Meta.Window): void {
+    // see isWindowBeingUnmanaged(): never maximize a window that is closing
+    if (isWindowBeingUnmanaged(window)) return;
+
     window.get_maximized
         ? window.maximize(Meta.MaximizeFlags.BOTH)
         : window.maximize();
 }
 
 export function unmaximizeWindow(window: Meta.Window): void {
+    // see isWindowBeingUnmanaged(): never unmaximize a window that is closing
+    if (isWindowBeingUnmanaged(window)) return;
+
     window.get_maximized
         ? window.unmaximize(Meta.MaximizeFlags.BOTH)
         : window.unmaximize();
