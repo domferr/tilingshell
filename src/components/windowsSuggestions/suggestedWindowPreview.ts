@@ -150,6 +150,10 @@ export default class SuggestedWindowPreview extends Shell.WindowPreview {
         });
     }
 
+    public get isDestroyed(): boolean {
+        return this._destroyed;
+    }
+
     public get_window_clone(): Clutter.Actor | undefined {
         return this.windowContainer;
     }

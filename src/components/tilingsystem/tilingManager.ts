@@ -81,6 +81,11 @@ export class TilingManager {
     private _snapAssistingInfo: SnapAssistingInfo;
 
     private _movingWindowTimerId: number | null = null;
+    private _pendingMaximizeIds: Set<number> = new Set();
+    private _pendingSpanWindows: WeakSet<Meta.Window> = new WeakSet();
+    private _firstFrameHandlers: Map<Meta.WindowActor, { firstFrameId: number; destroyId: number }> = new Map();
+    private _windowMaximizeHandlers: Map<Meta.Window, { maxHId: number; maxVId: number; unmanagedId: number }> = new Map();
+    private _destroyed: boolean = false;
 
     private readonly _signals: SignalHandling;
     private readonly _debug: (..._content: unknown[]) => void;
@@ -297,10 +302,19 @@ export class TilingManager {
             },
         );
 
+        global.get_window_actors().forEach((winActor) => {
+            if (winActor?.metaWindow)
+                this._watchWindowMaximize(winActor.metaWindow);
+        });
+
         this._signals.connect(
             global.display,
             'window-created',
             (_display: Meta.Display, window: Meta.Window) => {
+                this._watchWindowMaximize(window);
+                if (Settings.SPAN_ALL_TILES_ON_MAXIMIZE) {
+                    this._onWindowCreatedCheckMaximized(window);
+                }
                 if (Settings.ENABLE_AUTO_TILING) this._autoTile(window, true);
             },
         );
@@ -308,6 +322,10 @@ export class TilingManager {
             TilingShellWindowManager.get(),
             'unmaximized',
             (_, window: Meta.Window) => {
+                const ignoreUntil = (window as ExtendedWindow)
+                    .ignoreUnmaximizeUntil;
+                if (ignoreUntil && GLib.get_monotonic_time() < ignoreUntil)
+                    return;
                 if (Settings.ENABLE_AUTO_TILING) this._autoTile(window, false);
             },
         );
@@ -318,6 +336,12 @@ export class TilingManager {
             'maximized',
             (_, window: Meta.Window) => {
                 delete (window as ExtendedWindow).assignedTile;
+                if (
+                    Settings.SPAN_ALL_TILES_ON_MAXIMIZE &&
+                    this._isEligibleForSpanOnMaximize(window)
+                ) {
+                    this._scheduleSpanMaximizedWindow(window, true, 0);
+                }
             },
         );
     }
@@ -338,6 +362,8 @@ export class TilingManager {
         spanFlag: boolean,
         clamp: boolean,
     ): boolean {
+        if (this._tilingSuggestionsLayout.showing)
+            this._tilingSuggestionsLayout.close();
         let destination: { rect: Mtk.Rectangle; tile: Tile } | undefined;
         const isMaximized =
             window.maximizedHorizontally || window.maximizedVertically;
@@ -369,7 +395,11 @@ export class TilingManager {
             extWin.assignedTile &&
             extWin.assignedTile?.y === 0
         ) {
-            maximizeWindow(window);
+            if (Settings.SPAN_ALL_TILES_ON_MAXIMIZE) {
+                this.onSpanAllTiles(window);
+            } else {
+                maximizeWindow(window);
+            }
             return true;
         }
 
@@ -435,7 +465,11 @@ export class TilingManager {
                 direction === KeyBindingsDirection.UP &&
                 window.can_maximize()
             ) {
-                maximizeWindow(window);
+                if (Settings.SPAN_ALL_TILES_ON_MAXIMIZE) {
+                    this.onSpanAllTiles(window);
+                } else {
+                    maximizeWindow(window);
+                }
                 return true;
             }
             return false;
@@ -461,6 +495,47 @@ export class TilingManager {
             (window as ExtendedWindow).assignedTile = new Tile({
                 ...destination.tile,
             });
+            if (
+                Settings.MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS &&
+                !(
+                    destination.tile.width >= 0.99 &&
+                    destination.tile.height >= 0.99
+                )
+            ) {
+                const destRectCopy = destination.rect.copy();
+                const layout = GlobalState.get().getSelectedLayoutOfMonitor(
+                    this._monitor.index,
+                    currentWs.index(),
+                );
+                const sourceId = GLib.idle_add(
+                    GLib.PRIORITY_DEFAULT_IDLE,
+                    () => {
+                        this._pendingMaximizeIds.delete(sourceId);
+                        if (
+                            this._destroyed ||
+                            !Settings.MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS
+                        )
+                            return GLib.SOURCE_REMOVE;
+                        if (
+                            !window ||
+                            window.minimized ||
+                            window.get_monitor() !== this._monitor.index
+                        )
+                            return GLib.SOURCE_REMOVE;
+                        this._openWindowsSuggestions(
+                            window,
+                            destRectCopy,
+                            this._monitor.index,
+                            layout,
+                            tilingLayout.innerGaps,
+                            tilingLayout.outerGaps,
+                            tilingLayout.scalingFactor,
+                        );
+                        return GLib.SOURCE_REMOVE;
+                    },
+                );
+                this._pendingMaximizeIds.add(sourceId);
+            }
         }
         return true;
     }
@@ -469,6 +544,28 @@ export class TilingManager {
      * Destroys the tiling manager and cleans up resources.
      */
     public destroy() {
+        this._destroyed = true;
+        this._pendingMaximizeIds.forEach((id) => GLib.Source.remove(id));
+        this._pendingMaximizeIds.clear();
+        this._firstFrameHandlers.forEach((ids, actor) => {
+            try {
+                actor.disconnect(ids.firstFrameId);
+                actor.disconnect(ids.destroyId);
+            } catch (_e) {
+                // actor already destroyed
+            }
+        });
+        this._firstFrameHandlers.clear();
+        this._windowMaximizeHandlers.forEach((ids, win) => {
+            try {
+                win.disconnect(ids.maxHId);
+                win.disconnect(ids.maxVId);
+                win.disconnect(ids.unmanagedId);
+            } catch (_e) {
+                // window already unmanaged
+            }
+        });
+        this._windowMaximizeHandlers.clear();
         if (this._movingWindowTimerId) {
             GLib.Source.remove(this._movingWindowTimerId);
             this._movingWindowTimerId = null;
@@ -929,18 +1026,24 @@ export class TilingManager {
         // disable snap assistance
         this._snapAssistingInfo.update(undefined);
 
-        if (
+        const shouldMaximizeFromEdge =
             this._edgeTilingManager.isPerformingEdgeTiling() &&
             this._edgeTilingManager.needMaximize() &&
-            window.can_maximize()
-        )
+            window.can_maximize();
+        if (shouldMaximizeFromEdge && !Settings.SPAN_ALL_TILES_ON_MAXIMIZE)
             maximizeWindow(window);
 
         // disable edge-tiling
         const wasEdgeTiling = this._edgeTilingManager.isPerformingEdgeTiling();
         this._edgeTilingManager.abortEdgeTiling();
 
+        if (shouldMaximizeFromEdge && Settings.SPAN_ALL_TILES_ON_MAXIMIZE) {
+            this.onSpanAllTiles(window);
+            return;
+        }
+
         const canShowTilingSuggestions =
+            Settings.MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS ||
             (wasSnapAssistingLayout &&
                 Settings.ENABLE_SNAP_ASSISTANT_WINDOWS_SUGGESTIONS) ||
             (wasEdgeTiling &&
@@ -1007,6 +1110,33 @@ export class TilingManager {
         );
     }
 
+    private _hasVacantTileInLayout(
+        layout: Layout,
+        windowDesiredRect: Mtk.Rectangle,
+        innerGaps: Clutter.Margin,
+        outerGaps: Clutter.Margin,
+        scalingFactor: number,
+    ): boolean {
+        return layout.tiles.some((tile) => {
+            const scaledRect = TileUtils.apply_props(tile, this._workArea);
+            const gaps = buildTileGaps(
+                scaledRect,
+                innerGaps,
+                outerGaps,
+                this._workArea,
+                scalingFactor,
+            ).gaps;
+            const innerRect = buildRectangle({
+                x: scaledRect.x + gaps.left,
+                y: scaledRect.y + gaps.top,
+                width: scaledRect.width - gaps.left - gaps.right,
+                height: scaledRect.height - gaps.top - gaps.bottom,
+            });
+            if (innerRect.width <= 0 || innerRect.height <= 0) return false;
+            return !innerRect.overlap(windowDesiredRect);
+        });
+    }
+
     private _openWindowsSuggestions(
         window: Meta.Window,
         windowDesiredRect: Mtk.Rectangle,
@@ -1018,17 +1148,54 @@ export class TilingManager {
     ): void {
         const tiledWindows: ExtendedWindow[] = [];
         const nontiledWindows: Meta.Window[] = [];
-        getWindows().forEach((extWin) => {
+        if (Settings.MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS) {
             if (
-                extWin &&
-                !extWin.minimized &&
-                (extWin as ExtendedWindow).assignedTile
+                !this._hasVacantTileInLayout(
+                    layout,
+                    windowDesiredRect,
+                    innerGaps,
+                    outerGaps,
+                    scalingFactor,
+                )
             )
-                tiledWindows.push(extWin as ExtendedWindow);
-            else nontiledWindows.push(extWin);
-        });
+                return;
+            const currentWs = window.get_workspace();
+            const candidateWindows = getWindows(currentWs).filter((extWin) => {
+                return (
+                    extWin &&
+                    extWin !== window &&
+                    extWin.get_monitor() === monitorIndex
+                );
+            });
+            if (candidateWindows.length === 0) return;
 
-        if (nontiledWindows.length === 0) return;
+            candidateWindows.forEach((otherWin) => {
+                (otherWin as ExtendedWindow).assignedTile = undefined;
+                if (!otherWin.minimized && otherWin.can_minimize()) {
+                    const actor =
+                        otherWin.get_compositor_private() as Meta.WindowActor | null;
+                    if (actor) {
+                        Main.wm.skipNextEffect(actor);
+                        actor.remove_all_transitions();
+                    }
+                    otherWin.minimize();
+                }
+                nontiledWindows.push(otherWin);
+            });
+            tiledWindows.push(window as ExtendedWindow);
+        } else {
+            getWindows().forEach((extWin) => {
+                if (
+                    extWin &&
+                    !extWin.minimized &&
+                    (extWin as ExtendedWindow).assignedTile
+                )
+                    tiledWindows.push(extWin as ExtendedWindow);
+                else nontiledWindows.push(extWin);
+            });
+
+            if (nontiledWindows.length === 0) return;
+        }
 
         this._tilingSuggestionsLayout.destroy();
         this._tilingSuggestionsLayout = new TilingLayoutWithSuggestions(
@@ -1347,6 +1514,206 @@ export class TilingManager {
             }),
             window,
         );
+    }
+
+    private _isEligibleForSpanOnMaximize(window: Meta.Window): boolean {
+        if (!window) return false;
+        if (window.get_monitor() !== this._monitor.index) return false;
+        if (window.windowType !== Meta.WindowType.NORMAL) return false;
+        if (window.get_transient_for() !== null || window.is_attached_dialog())
+            return false;
+        if (window.minimized || window.is_fullscreen()) return false;
+        if (!window.resizeable) return false;
+        if (window.get_wm_class() === 'gjs') return false;
+        return true;
+    }
+
+    private _watchWindowMaximize(window: Meta.Window): void {
+        if (!window || this._windowMaximizeHandlers.has(window)) return;
+        const cleanup = () => {
+            const ids = this._windowMaximizeHandlers.get(window);
+            if (!ids) return;
+            this._windowMaximizeHandlers.delete(window);
+            try {
+                window.disconnect(ids.maxHId);
+                window.disconnect(ids.maxVId);
+                window.disconnect(ids.unmanagedId);
+            } catch (_e) {
+                // window already unmanaged
+            }
+        };
+        const onMaximizeChanged = () => {
+            if (this._destroyed || !Settings.SPAN_ALL_TILES_ON_MAXIMIZE) return;
+            if (
+                this._isEligibleForSpanOnMaximize(window) &&
+                window.maximizedHorizontally &&
+                window.maximizedVertically
+            ) {
+                this._scheduleSpanMaximizedWindow(window, true, 0);
+            }
+        };
+        const maxHId = window.connect(
+            'notify::maximized-horizontally',
+            onMaximizeChanged,
+        );
+        const maxVId = window.connect(
+            'notify::maximized-vertically',
+            onMaximizeChanged,
+        );
+        const unmanagedId = window.connect('unmanaged', cleanup);
+        this._windowMaximizeHandlers.set(window, {
+            maxHId,
+            maxVId,
+            unmanagedId,
+        });
+    }
+
+    private _onWindowCreatedCheckMaximized(window: Meta.Window): void {
+        const windowActor =
+            window.get_compositor_private() as Meta.WindowActor | null;
+        if (!windowActor || this._firstFrameHandlers.has(windowActor)) return;
+        const cleanup = () => {
+            const ids = this._firstFrameHandlers.get(windowActor);
+            if (!ids) return;
+            this._firstFrameHandlers.delete(windowActor);
+            try {
+                windowActor.disconnect(ids.firstFrameId);
+                windowActor.disconnect(ids.destroyId);
+            } catch (_e) {
+                // actor already destroyed
+            }
+        };
+        const firstFrameId = windowActor.connect('first-frame', () => {
+            cleanup();
+            if (this._destroyed || !Settings.SPAN_ALL_TILES_ON_MAXIMIZE) return;
+            if (
+                this._isEligibleForSpanOnMaximize(window) &&
+                window.maximizedHorizontally &&
+                window.maximizedVertically
+            ) {
+                this._scheduleSpanMaximizedWindow(window, true, 0);
+            }
+        });
+        const destroyId = windowActor.connect('destroy', () => {
+            cleanup();
+        });
+        this._firstFrameHandlers.set(windowActor, { firstFrameId, destroyId });
+    }
+
+    private _scheduleSpanMaximizedWindow(
+        window: Meta.Window,
+        skipAnimation: boolean = true,
+        attempt: number = 0,
+    ): void {
+        if (this._pendingSpanWindows.has(window)) return;
+        this._pendingSpanWindows.add(window);
+        const sourceId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._pendingMaximizeIds.delete(sourceId);
+            this._pendingSpanWindows.delete(window);
+            if (this._destroyed || !Settings.SPAN_ALL_TILES_ON_MAXIMIZE)
+                return GLib.SOURCE_REMOVE;
+            if (!this._isEligibleForSpanOnMaximize(window))
+                return GLib.SOURCE_REMOVE;
+            if (!(window.maximizedHorizontally && window.maximizedVertically))
+                return GLib.SOURCE_REMOVE;
+            const winActor =
+                window.get_compositor_private() as Meta.WindowActor | null;
+            if (!winActor) return GLib.SOURCE_REMOVE;
+
+            this._debug(
+                `converting maximized window "${window.get_wm_class() ?? 'unknown'}" to span all tiles (attempt ${attempt + 1})`,
+            );
+            (window as ExtendedWindow).ignoreUnmaximizeUntil =
+                GLib.get_monotonic_time() + 5e5;
+            if (skipAnimation) Main.wm.skipNextEffect(winActor);
+            const fullTile = new Tile({
+                x: 0,
+                y: 0,
+                width: 1,
+                height: 1,
+                groups: [],
+            });
+            this._easeWindowRectFromTile(fullTile, window, skipAnimation);
+
+            if (attempt < 1) {
+                const retryId = GLib.timeout_add(
+                    GLib.PRIORITY_DEFAULT_IDLE,
+                    150,
+                    () => {
+                        this._pendingMaximizeIds.delete(retryId);
+                        if (
+                            this._destroyed ||
+                            !Settings.SPAN_ALL_TILES_ON_MAXIMIZE
+                        )
+                            return GLib.SOURCE_REMOVE;
+                        if (!this._isEligibleForSpanOnMaximize(window))
+                            return GLib.SOURCE_REMOVE;
+                        if (
+                            window.maximizedHorizontally &&
+                            window.maximizedVertically
+                        ) {
+                            this._scheduleSpanMaximizedWindow(
+                                window,
+                                true,
+                                attempt + 1,
+                            );
+                        } else {
+                            const assignedTile = (window as ExtendedWindow)
+                                .assignedTile;
+                            if (
+                                assignedTile &&
+                                assignedTile.width >= 0.99 &&
+                                assignedTile.height >= 0.99
+                            ) {
+                                const currentWs = window.get_workspace();
+                                const tilingLayout = currentWs
+                                    ? this._workspaceTilingLayout.get(currentWs)
+                                    : null;
+                                if (tilingLayout) {
+                                    const gaps = buildTileGaps(
+                                        this._workArea,
+                                        tilingLayout.innerGaps,
+                                        tilingLayout.outerGaps,
+                                        this._workArea,
+                                        this._enableScaling
+                                            ? getScalingFactorOf(
+                                                  tilingLayout,
+                                              )[1]
+                                            : undefined,
+                                    ).gaps;
+                                    const expectedW =
+                                        this._workArea.width -
+                                        gaps.left -
+                                        gaps.right;
+                                    const expectedH =
+                                        this._workArea.height -
+                                        gaps.top -
+                                        gaps.bottom;
+                                    const rect = window.get_frame_rect();
+                                    if (
+                                        Math.abs(rect.width - expectedW) > 24 ||
+                                        Math.abs(rect.height - expectedH) > 24
+                                    ) {
+                                        this._debug(
+                                            `reapplying span-all-tiles geometry for "${window.get_wm_class() ?? 'unknown'}" after Wayland unmaximize`,
+                                        );
+                                        this._easeWindowRectFromTile(
+                                            fullTile,
+                                            window,
+                                            true,
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                        return GLib.SOURCE_REMOVE;
+                    },
+                );
+                this._pendingMaximizeIds.add(retryId);
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+        this._pendingMaximizeIds.add(sourceId);
     }
 
     private _autoTile(window: Meta.Window, windowCreated: boolean) {

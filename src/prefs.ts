@@ -275,6 +275,15 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         );
         behaviourGroup.add(autoTilingRow);
 
+        const spanAllTilesOnMaximizeRow = this._buildSwitchRow(
+            Settings.KEY_SPAN_ALL_TILES_ON_MAXIMIZE,
+            _('Span all tiles instead of maximizing'),
+            _(
+                'Convert maximized windows (on open or manual maximize) to span all tiles of the current layout with outer gaps',
+            ),
+        );
+        behaviourGroup.add(spanAllTilesOnMaximizeRow);
+
         const resizeComplementingRow = this._buildSwitchRow(
             Settings.KEY_RESIZE_COMPLEMENTING_WINDOWS,
             _('Enable auto-resize of the complementing tiled windows'),
@@ -450,6 +459,15 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
             ),
         );
         windowsSuggestionsGroup.add(screenEdgesWindowSuggestionRow);
+
+        const minimizeOthersAndSuggestRow = this._buildSwitchRow(
+            Settings.KEY_MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS,
+            _('Minimize other windows and always suggest on tile'),
+            _(
+                'When tiling a window (mouse or keyboard), minimize other windows on the same monitor and suggest windows for the remaining tiles',
+            ),
+        );
+        windowsSuggestionsGroup.add(minimizeOthersAndSuggestRow);
 
         prefsPage.add(windowsSuggestionsGroup);
 
