@@ -103,6 +103,7 @@ export default class Settings {
     static KEY_ENABLE_BLUR_SELECTED_TILEPREVIEW = 'enable-blur-selected-tilepreview';
     static KEY_ENABLE_MOVE_KEYBINDINGS = 'enable-move-keybindings';
     static KEY_ENABLE_AUTO_TILING = 'enable-autotiling';
+    static KEY_SPAN_ALL_TILES_ON_MAXIMIZE = 'span-all-tiles-on-maximize';
     static KEY_RAISE_TOGETHER = 'raise-together';
     static KEY_RAISE_TOGETHER_CURRENT_MONITOR_ONLY =
         'raise-together-current-monitor-only';
@@ -125,6 +126,7 @@ export default class Settings {
     static KEY_ENABLE_TILING_SYSTEM_WINDOWS_SUGGESTIONS = 'enable-tiling-system-windows-suggestions';
     static KEY_ENABLE_SNAP_ASSISTANT_WINDOWS_SUGGESTIONS = 'enable-snap-assistant-windows-suggestions';
     static KEY_ENABLE_SCREEN_EDGES_WINDOWS_SUGGESTIONS = 'enable-screen-edges-windows-suggestions';
+    static KEY_MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS = 'minimize-others-and-suggest-windows';
     static KEY_EDGE_TILING_MODE = 'edge-tiling-mode';
     static KEY_SYNC_LAYOUT_ACROSS_WORKSPACES = 'sync-layout-across-workspaces';
 
@@ -351,6 +353,14 @@ export default class Settings {
         set_boolean(Settings.KEY_ENABLE_AUTO_TILING, val);
     }
 
+    static get SPAN_ALL_TILES_ON_MAXIMIZE(): boolean {
+        return get_boolean(Settings.KEY_SPAN_ALL_TILES_ON_MAXIMIZE);
+    }
+
+    static set SPAN_ALL_TILES_ON_MAXIMIZE(val: boolean) {
+        set_boolean(Settings.KEY_SPAN_ALL_TILES_ON_MAXIMIZE, val);
+    }
+
     static get RAISE_TOGETHER(): boolean {
         return get_boolean(Settings.KEY_RAISE_TOGETHER);
     }
@@ -510,6 +520,14 @@ export default class Settings {
 
     static set ENABLE_SCREEN_EDGES_WINDOWS_SUGGESTIONS(val: boolean) {
         set_boolean(Settings.KEY_ENABLE_SCREEN_EDGES_WINDOWS_SUGGESTIONS, val);
+    }
+
+    static get MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS(): boolean {
+        return get_boolean(Settings.KEY_MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS);
+    }
+
+    static set MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS(val: boolean) {
+        set_boolean(Settings.KEY_MINIMIZE_OTHERS_AND_SUGGEST_WINDOWS, val);
     }
 
     static get EDGE_TILING_MODE(): EdgeTilingMode {

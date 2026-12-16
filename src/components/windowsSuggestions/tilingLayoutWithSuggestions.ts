@@ -1,5 +1,5 @@
 import { registerGObjectClass } from '../../utils/gjs';
-import { Clutter, Mtk, Meta } from '../../gi/ext';
+import { Clutter, GLib, Mtk, Meta } from '../../gi/ext';
 import Layout from '../layout/Layout';
 import { buildRectangle, isPointInsideRect } from '../../utils/ui';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -25,6 +25,12 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
     private _showing: boolean;
     private _oldPreviews: SuggestionsTilePreview[];
     private _touchHelper: TouchEventHelper;
+    private _currentSuggestions: { window: Meta.Window; clone: SuggestedWindowPreview }[];
+    private _selectedIndex: number;
+    private _currentPreview: SuggestionsTilePreview | null;
+    private _currentNontiledWindows: Meta.Window[];
+    private _currentMonitorIndex: number;
+    private _initialHighlightId: number;
 
     constructor(
         innerGaps: Clutter.Margin,
@@ -46,7 +52,19 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
         this._lastTiledWindow = null;
         this._showing = false;
         this._oldPreviews = [];
-        this.connect('destroy', () => this._signals.disconnect());
+        this._currentSuggestions = [];
+        this._selectedIndex = -1;
+        this._currentPreview = null;
+        this._currentNontiledWindows = [];
+        this._currentMonitorIndex = 0;
+        this._initialHighlightId = 0;
+        this.connect('destroy', () => {
+            if (this._initialHighlightId) {
+                GLib.Source.remove(this._initialHighlightId);
+                this._initialHighlightId = 0;
+            }
+            this._signals.disconnect();
+        });
         this._touchHelper = new TouchEventHelper();
     }
 
@@ -64,6 +82,10 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
         });
     }
 
+    public get showing(): boolean {
+        return this._showing;
+    }
+
     public open(
         tiledWindows: ExtendedWindow[],
         nontiledWindows: Meta.Window[],
@@ -74,7 +96,7 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
         if (this._showing) return;
         this._showing = true;
 
-        this._lastTiledWindow = global.display.focusWindow;
+        this._lastTiledWindow = window ?? global.display.focusWindow;
         this._showVacantPreviewsOnly(tiledWindows, windowDesiredRect, window);
 
         this.show();
@@ -105,8 +127,38 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
             global.stage,
             'key-press-event',
             (_: Clutter.Actor, event: Clutter.Event) => {
+                if (!this._showing) return Clutter.EVENT_PROPAGATE;
                 const symbol = event.get_key_symbol();
-                if (symbol === Clutter.KEY_Escape) this.close();
+                if (symbol === Clutter.KEY_Escape) {
+                    this.close();
+                    return Clutter.EVENT_STOP;
+                }
+                if (this._currentSuggestions.length === 0)
+                    return Clutter.EVENT_PROPAGATE;
+                if (
+                    symbol === Clutter.KEY_Right ||
+                    symbol === Clutter.KEY_Down ||
+                    symbol === Clutter.KEY_Tab
+                ) {
+                    this._moveSelection(1);
+                    return Clutter.EVENT_STOP;
+                }
+                if (
+                    symbol === Clutter.KEY_Left ||
+                    symbol === Clutter.KEY_Up ||
+                    symbol === Clutter.KEY_ISO_Left_Tab
+                ) {
+                    this._moveSelection(-1);
+                    return Clutter.EVENT_STOP;
+                }
+                if (
+                    symbol === Clutter.KEY_Return ||
+                    symbol === Clutter.KEY_KP_Enter ||
+                    symbol === Clutter.KEY_space
+                ) {
+                    this._activateSelectedSuggestion();
+                    return Clutter.EVENT_STOP;
+                }
 
                 return Clutter.EVENT_PROPAGATE;
             },
@@ -243,6 +295,44 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
             this._containerRect.height * MASONRY_LAYOUT_ROW_HEIGHT,
         );
 
+        this._currentSuggestions = nontiledWindows.map((win, idx) => ({
+            window: win,
+            clone: clones[idx],
+        }));
+        this._currentPreview = preview;
+        this._currentNontiledWindows = nontiledWindows;
+        this._currentMonitorIndex = monitorIndex;
+        this._selectedIndex = this._currentSuggestions.length > 0 ? 0 : -1;
+        clones.forEach((winClone, idx) => {
+            winClone.connect('enter-event', () => {
+                this._setSelectedIndex(idx);
+                return Clutter.EVENT_PROPAGATE;
+            });
+        });
+        if (this._initialHighlightId) {
+            GLib.Source.remove(this._initialHighlightId);
+            this._initialHighlightId = 0;
+        }
+        if (this._currentSuggestions.length > 0) {
+            this._initialHighlightId = GLib.idle_add(
+                GLib.PRIORITY_DEFAULT_IDLE,
+                () => {
+                    this._initialHighlightId = 0;
+                    if (!this._showing || this._selectedIndex !== 0)
+                        return GLib.SOURCE_REMOVE;
+                    const first = this._currentSuggestions[0];
+                    if (first && !first.clone.isDestroyed) {
+                        const cloneActor = first.clone.get_window_clone();
+                        if (cloneActor) {
+                            const [w, h] = cloneActor.get_size();
+                            if (w > 0 && h > 0) first.clone.showOverlay(true);
+                        }
+                    }
+                    return GLib.SOURCE_REMOVE;
+                },
+            );
+        }
+
         // show every clone with a fade in and scaling animation
         clones.forEach((winClone) => {
             // fade in and upscale by 3% the window preview (i.e. the clone)
@@ -271,9 +361,69 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
         this.grab_key_focus();
     }
 
+    private _setSelectedIndex(newIndex: number): void {
+        if (this._currentSuggestions.length === 0) {
+            this._selectedIndex = -1;
+            return;
+        }
+        const len = this._currentSuggestions.length;
+        const normalized = ((newIndex % len) + len) % len;
+        if (this._selectedIndex === normalized) return;
+
+        const prev = this._currentSuggestions[this._selectedIndex];
+        if (prev && !prev.clone.isDestroyed) prev.clone.hideOverlay(true);
+
+        this._selectedIndex = normalized;
+        const next = this._currentSuggestions[this._selectedIndex];
+        if (next && !next.clone.isDestroyed) next.clone.showOverlay(true);
+    }
+
+    private _moveSelection(delta: number): void {
+        if (this._currentSuggestions.length === 0) return;
+        if (this._selectedIndex < 0) {
+            this._setSelectedIndex(0);
+            return;
+        }
+        this._setSelectedIndex(this._selectedIndex + delta);
+    }
+
+    private _activateSelectedSuggestion(): void {
+        if (!this._currentPreview || this._currentSuggestions.length === 0)
+            return;
+        const idx = this._selectedIndex >= 0 ? this._selectedIndex : 0;
+        const item = this._currentSuggestions[idx];
+        if (!item || item.clone.isDestroyed) return;
+
+        const cl = item.clone.get_window_clone() ?? item.clone;
+        const [x, y] = cl.get_transformed_position();
+        const allocation = cl.get_allocation_box();
+        const cloneRect = buildRectangle({
+            x,
+            y,
+            width: allocation.x2 - allocation.x1,
+            height: allocation.y2 - allocation.y1,
+        });
+        this._applySuggestion(
+            item.window,
+            item.clone,
+            cloneRect,
+            this._currentNontiledWindows,
+            this._currentMonitorIndex,
+            this._currentPreview,
+        );
+    }
+
     public close() {
         if (!this._showing) return;
         this._showing = false;
+        if (this._initialHighlightId) {
+            GLib.Source.remove(this._initialHighlightId);
+            this._initialHighlightId = 0;
+        }
+        this._currentSuggestions = [];
+        this._selectedIndex = -1;
+        this._currentPreview = null;
+        this._currentNontiledWindows = [];
         // we need to disconnect because we will lose focus and
         // the signal key-focus-out will be triggered
         this._signals.disconnect();
@@ -318,17 +468,48 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
         if (!isPointInsideRect({ x: eventX, y: eventY }, cloneRect))
             return Clutter.EVENT_STOP;
 
+        this._applySuggestion(
+            nonTiledWin,
+            suggestedWin,
+            cloneRect,
+            nontiledWindows,
+            monitorIndex,
+            preview,
+        );
+
+        return Clutter.EVENT_STOP; // Do not propagate, we managed this event
+    }
+
+    private _applySuggestion(
+        nonTiledWin: Meta.Window,
+        suggestedWin: SuggestedWindowPreview,
+        cloneRect: Mtk.Rectangle,
+        nontiledWindows: Meta.Window[],
+        monitorIndex: number,
+        preview: SuggestionsTilePreview,
+    ): void {
         // we will focus it later, after the animation and if any other window is tiled
         this._lastTiledWindow = nonTiledWin;
         // place this window on TOP of everyone ()
         if (
             nonTiledWin.maximizedHorizontally ||
             nonTiledWin.maximizedVertically
-        )
+        ) {
+            (nonTiledWin as ExtendedWindow).ignoreUnmaximizeUntil =
+                GLib.get_monotonic_time() + 5e5;
             unmaximizeWindow(nonTiledWin);
+        }
 
         if (nonTiledWin.is_fullscreen()) nonTiledWin.unmake_fullscreen();
-        if (nonTiledWin.minimized) nonTiledWin.unminimize();
+        if (nonTiledWin.minimized) {
+            const winActor =
+                nonTiledWin.get_compositor_private() as Meta.WindowActor | null;
+            if (winActor) {
+                Main.wm.skipNextEffect(winActor);
+                winActor.remove_all_transitions();
+            }
+            nonTiledWin.unminimize();
+        }
 
         const winRect = nonTiledWin.get_frame_rect();
         (nonTiledWin as ExtendedWindow).originalSize = winRect.copy();
@@ -364,7 +545,5 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
         nontiledWindows.splice(nontiledWindows.indexOf(nonTiledWin), 1);
         preview.close(true);
         this._recursivelyShowPopup(nontiledWindows, monitorIndex);
-
-        return Clutter.EVENT_STOP; // Do not propagate, we managed this event
     }
 }

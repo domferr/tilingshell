@@ -107,6 +107,11 @@
             <summary>Enable auto tiling</summary>
             <description>Automatically tile a new window to the best tile according to the current layout.</description>
         </key>
+        <key name="span-all-tiles-on-maximize" type="b">
+            <default>false</default>
+            <summary>Span all tiles instead of maximizing</summary>
+            <description>Convert maximized windows (on open or manual maximize) to span all tiles of the current layout with outer gaps.</description>
+        </key>
         <key name="raise-together" type="b">
             <default>false</default>
             <summary>Raise tiled windows together</summary>
@@ -206,6 +211,11 @@
             <default>false</default>
             <summary>Enable window suggestions for screen edge tiling</summary>
             <description>Suggests windows to occupy empty tiles when tiling to screen edges.</description>
+        </key>
+        <key name="minimize-others-and-suggest-windows" type="b">
+            <default>false</default>
+            <summary>Minimize other windows and always suggest on tile</summary>
+            <description>When tiling a window (mouse or keyboard), minimize other windows on the same monitor and suggest windows for the remaining tiles.</description>
         </key>
         <key name="edge-tiling-mode" type="s">
             <default>'default'</default>
