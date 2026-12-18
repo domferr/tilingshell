@@ -13,15 +13,15 @@ msgstr ""
 
 #: dist/components/altTab/MultipleWindowsIcon.js:42
 msgid "Tiled windows"
-msgstr ""
+msgstr "Getegelde vensters"
 
 #: dist/components/editor/editorDialog.js:36
 msgid "Select the layout to edit"
-msgstr ""
+msgstr "Selecteer de indeling om te bewerken"
 
 #: dist/components/editor/editorDialog.js:90
 msgid "Close"
-msgstr ""
+msgstr "Sluiten"
 
 #: dist/components/editor/editorDialog.js:117
 msgid "to split a tile"
@@ -41,27 +41,27 @@ msgstr "gebruik de indicator-knop om op te slaan of te annuleren"
 
 #: dist/components/editor/editorDialog.js:218
 msgid "How to use the editor"
-msgstr ""
+msgstr "Hoe gebruik je de editor"
 
 #: dist/components/editor/editorDialog.js:227
 msgid "Start editing"
-msgstr ""
+msgstr "Begin met bewerken"
 
 #: dist/components/window_menu/overriddenWindowMenu.js:120
 msgid "Move to best tile"
-msgstr ""
+msgstr "Verplaats naar de meest geschikte tegel"
 
 #: dist/components/window_menu/overriddenWindowMenu.js:140
 msgid "Move to leftmost tile"
-msgstr ""
+msgstr "Verplaats naar de meest linkse tegel"
 
 #: dist/components/window_menu/overriddenWindowMenu.js:159
 msgid "Move to rightmost tile"
-msgstr ""
+msgstr "Verplaats naar de meest rechtse tegel"
 
 #: dist/indicator/defaultMenu.js:43
 msgid "Monitor"
-msgstr ""
+msgstr "Monitor"
 
 #: dist/indicator/defaultMenu.js:298
 msgid "Edit Layouts"
@@ -73,11 +73,11 @@ msgstr "Nieuwe indeling"
 
 #: dist/indicator/editingMenu.js:19
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: dist/indicator/editingMenu.js:26
 msgid "Info"
-msgstr ""
+msgstr "Info"
 
 #: dist/indicator/editingMenu.js:33 dist/prefs.js:425 dist/prefs.js:821
 msgid "Save"
@@ -175,7 +175,7 @@ msgstr "Slimme randafronding"
 
 #: dist/prefs.js:133
 msgid "Dynamically adapt to the window's actual border radius"
-msgstr ""
+msgstr "Dynamisch aanpassen aan de werkelijke hoekradius van het venster"
 
 #: dist/prefs.js:139
 msgid "Width"
@@ -237,13 +237,13 @@ msgstr ""
 
 #: dist/prefs.js:201
 msgid "Sync layout when tiling with Snap Assistant"
-msgstr ""
+msgstr "Synchroniseer de indeling bij tegelen met de snap-assistent"
 
 #: dist/prefs.js:203
 msgid ""
 "Change the active layout to match the layout used when tiling a window with "
 "Snap Assistant"
-msgstr ""
+msgstr "Wijzig de actieve indeling naar de indeling die gebruikt is bij het tegelen van een venster met de snap-assistent"
 
 #: dist/prefs.js:214
 msgid "Enable Tiling System"
@@ -323,43 +323,43 @@ msgstr ""
 
 #: dist/prefs.js:273
 msgid "Add tiled windows to ALT+TAB menu"
-msgstr ""
+msgstr "Voeg getegelde vensters toe aan het ALT+TAB-menu"
 
 #: dist/prefs.js:275
 msgid ""
 "Add the tiled windows to the ALT+TAB menu to open all the tiled windows at "
 "once"
-msgstr ""
+msgstr "Voeg de getegelde vensters toe aan het ALT+TAB-menu om alle getegelde vensters tegelijk te openen"
 
 #: dist/prefs.js:281
 msgid "Raise tiled windows together"
-msgstr ""
+msgstr "Getegelde vensters samen naar voren halen"
 
 #: dist/prefs.js:283
 msgid ""
 "When one tiled window is raised, raise all tiled windows into the foreground "
 "together"
-msgstr ""
+msgstr "Wanneer één getegeld venster naar voren wordt gehaald, worden alle getegelde vensters samen naar de voorgrond gehaald"
 
 #: dist/prefs.js:289
 msgid "Raise tiled windows together: limit to current display"
-msgstr ""
+msgstr "Getegelde vensters samen naar voren halen: beperken tot het huidige scherm"
 
 #: dist/prefs.js:291
 msgid ""
 "When raising tiled windows together, only raise tiled windows on the same "
 "display as the window being raised"
-msgstr ""
+msgstr "Bij het samen naar voren halen van getegelde vensters alleen de getegelde vensters naar voren halen die op hetzelfde scherm staan als het venster dat naar voren wordt gehaald"
 
 #: dist/prefs.js:302
 msgid "Sync layout across workspaces"
-msgstr ""
+msgstr "Synchroniseer de indeling over alle werkruimtes"
 
 #: dist/prefs.js:304
 msgid ""
 "When a layout is selected, apply it to all workspaces instead of just the "
 "active one"
-msgstr ""
+msgstr "Wanneer een indeling wordt geselecteerd, pas deze dan toe op alle werkruimtes in plaats van alleen op de actieve"
 
 #: dist/prefs.js:309
 msgid "Screen Edges"
@@ -391,11 +391,11 @@ msgstr "Activeringsgebied om kwart-tegeling te activeren (%% van het scherm)"
 
 #: dist/prefs.js:352
 msgid "Edge tiling offset"
-msgstr ""
+msgstr "Offset voor tegelen aan de rand"
 
 #: dist/prefs.js:353
 msgid "Offset from the screen edge to trigger edge tiling (in pixels)"
-msgstr ""
+msgstr "Afstand tot de schermrand om tegelen aan de rand te activeren (in pixels)"
 
 #: dist/prefs.js:375
 msgid "Windows suggestions"
@@ -428,11 +428,11 @@ msgstr ""
 
 #: dist/prefs.js:397
 msgid "Enable window suggestions for screen edge tiling"
-msgstr ""
+msgstr "Schakel venstersuggesties in voor tegelen aan de schermrand"
 
 #: dist/prefs.js:399
 msgid "Suggests windows to occupy empty tiles when tiling to screen edges"
-msgstr ""
+msgstr "Stelt vensters voor om lege tegels te vullen bij tegelen aan de schermranden"
 
 #: dist/prefs.js:405
 msgid "Layouts"
@@ -568,7 +568,7 @@ msgstr "Haal het actieve venster uit de tegelindeling"
 
 #: dist/prefs.js:636
 msgid "Untile all windows from current workspace"
-msgstr ""
+msgstr "Haal alle vensters in de huidige werkruimte uit de tegelindeling"
 
 #: dist/prefs.js:644
 msgid "Move window to the center"
@@ -636,11 +636,11 @@ msgstr "Minimaliseer alle andere vensters en toon alleen het actieve venster"
 
 #: dist/prefs.js:708
 msgid "Cycle layouts"
-msgstr ""
+msgstr "Wissel tussen indelingen"
 
 #: dist/prefs.js:709
 msgid "Cycle through available workspace layouts"
-msgstr ""
+msgstr "Doorloop de beschikbare indelingen van de werkruimte"
 
 #: dist/prefs.js:739
 msgid "View and Customize all the Shortcuts"
@@ -664,11 +664,11 @@ msgstr ""
 
 #: dist/prefs.js:799
 msgid "Restrict directional focus to tiled windows"
-msgstr ""
+msgstr "Beperk richtingsfocus tot getegelde vensters"
 
 #: dist/prefs.js:801
 msgid "When using directional focus navigation, only consider tiled windows"
-msgstr ""
+msgstr "Houd bij navigatie met richtingsfocus alleen rekening met getegelde vensters"
 
 #: dist/prefs.js:806
 msgid "Import, export and reset"
@@ -737,47 +737,47 @@ msgstr "Open een nieuw probleem op"
 
 #: dist/prefs.js:1027
 msgid "Choose how windows snap to screen edges"
-msgstr ""
+msgstr "Kies hoe vensters aan de schermranden vastklikken"
 
 #: dist/prefs.js:1042
 msgid "Default"
-msgstr ""
+msgstr "Standaard"
 
 #: dist/prefs.js:1043
 msgid "Follow quarters or screen halves"
-msgstr ""
+msgstr "Volg kwarten of schermhelften"
 
 #: dist/prefs.js:1048
 msgid "Adaptive"
-msgstr ""
+msgstr "Adaptief"
 
 #: dist/prefs.js:1049
 msgid "Follow corners of selected layout or screen halves"
-msgstr ""
+msgstr "Volg de hoeken van de geselecteerde indeling of schermhelften"
 
 #: dist/prefs.js:1054
 msgid "Granular"
-msgstr ""
+msgstr "Gedetailleerd"
 
 #: dist/prefs.js:1055
 msgid "Follow currently selected layout"
-msgstr ""
+msgstr "Volg de momenteel geselecteerde indeling"
 
 #: dist/prefs.js:1160
 msgid "Right Mouse Button"
-msgstr ""
+msgstr "Rechtermuisknop"
 
 #: dist/prefs.js:1162
 msgid "(None)"
-msgstr ""
+msgstr "(Geen)"
 
 #: dist/prefs.js:1246
 msgid "Choose custom color"
-msgstr ""
+msgstr "Kies een aangepaste kleur"
 
 #: dist/prefs.js:1247
 msgid "Use system accent color"
-msgstr ""
+msgstr "Gebruik de accentkleur van het systeem"
 
 #: dist/prefs.js:1301 dist/prefs.js:1328
 msgid "New accelerator…"
