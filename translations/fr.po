@@ -69,7 +69,7 @@ msgstr "Déplacer vers la tuile la plus à droite"
 
 #: dist/indicator/defaultMenu.js:43
 msgid "Monitor"
-msgstr ""
+msgstr "Écran"
 
 #: dist/indicator/defaultMenu.js:298
 msgid "Edit Layouts"
@@ -354,23 +354,23 @@ msgstr ""
 
 #: dist/prefs.js:289
 msgid "Raise tiled windows together: limit to current display"
-msgstr ""
+msgstr "Affichage groupé des fenêtres en mosaïque : limiter à l'écran actuel"
 
 #: dist/prefs.js:291
 msgid ""
 "When raising tiled windows together, only raise tiled windows on the same "
 "display as the window being raised"
-msgstr ""
+msgstr "Lors de l'affichage groupé des fenêtres en mosaïque, ne mettre au premier plan que les fenêtres en mosaïque situées sur le même écran que la fenêtre mise au premier plan"
 
 #: dist/prefs.js:302
 msgid "Sync layout across workspaces"
-msgstr ""
+msgstr "Synchroniser la disposition entre les espaces de travail"
 
 #: dist/prefs.js:304
 msgid ""
 "When a layout is selected, apply it to all workspaces instead of just the "
 "active one"
-msgstr ""
+msgstr "Lorsqu'une disposition est sélectionnée, l'appliquer à tous les espaces de travail au lieu du seul espace actif"
 
 #: dist/prefs.js:309
 msgid "Screen Edges"
@@ -584,7 +584,7 @@ msgstr "Détacher la fenêtre active"
 
 #: dist/prefs.js:636
 msgid "Untile all windows from current workspace"
-msgstr ""
+msgstr "Détacher toutes les fenêtres de l'espace de travail actuel"
 
 #: dist/prefs.js:644
 msgid "Move window to the center"
@@ -785,11 +785,11 @@ msgstr "S'aligner sur l'agencement actif"
 
 #: dist/prefs.js:1160
 msgid "Right Mouse Button"
-msgstr ""
+msgstr "Bouton droit de la souris"
 
 #: dist/prefs.js:1162
 msgid "(None)"
-msgstr ""
+msgstr "(Aucun)"
 
 #: dist/prefs.js:1246
 msgid "Choose custom color"
