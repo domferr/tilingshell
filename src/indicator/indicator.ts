@@ -36,6 +36,7 @@ export default class Indicator extends PanelMenu.Button {
     private _enableScaling: boolean;
     private _path: string;
     private _keyPressEvent: number | null;
+    private _isDestroyed: boolean = false;
 
     constructor(path: string, uuid: string) {
         super(0.5, 'Tiling Shell Indicator', false);
@@ -254,13 +255,20 @@ export default class Indicator extends PanelMenu.Button {
         }
     }
 
-    private _onDestroy() {
+    _onDestroy() {
+        // runs twice: PanelMenu.Button also connects 'destroy' to this method
+        if (this._isDestroyed) return;
+        this._isDestroyed = true;
+
         this._editorDialog?.destroy();
         this._editorDialog = null;
         this._layoutEditor?.destroy();
         this._layoutEditor = null;
         this._currentMenu?.destroy();
         this._currentMenu = null;
-        (this.menu as PopupMenu.PopupMenu).removeAll();
+
+        // let PanelMenu.Button destroy the panel menu and the container
+        // @ts-expect-error "_onDestroy is not exposed by the type definitions"
+        super._onDestroy();
     }
 }
