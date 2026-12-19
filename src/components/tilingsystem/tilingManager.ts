@@ -563,7 +563,10 @@ export class TilingManager {
         this._isGrabbingWindow = true;
         this._installRmbFilterIfNeeded();
         this._movingWindowTimerId = GLib.timeout_add(
-            GLib.PRIORITY_DEFAULT_IDLE,
+            // Default priority, not idle: while a grab is in progress the input
+            // and frame-clock work of every monitor can starve an idle source,
+            // so the layout would only ever open on the monitor the drag began.
+            GLib.PRIORITY_DEFAULT,
             this._movingWindowTimerDuration,
             this._onMovingWindow.bind(this, window, grabOp),
         );
