@@ -93,6 +93,7 @@ export default class Settings {
     static KEY_SHOW_INDICATOR = 'show-indicator';
     static KEY_TILING_SYSTEM_ACTIVATION_KEY = 'tiling-system-activation-key';
     static KEY_TILING_SYSTEM_DEACTIVATION_KEY = 'tiling-system-deactivation-key';
+    static KEY_RIGHT_BUTTON_TOGGLE = 'right-button-toggle';
     static KEY_SPAN_MULTIPLE_TILES_ACTIVATION_KEY = 'span-multiple-tiles-activation-key';
     static KEY_SPAN_MULTIPLE_TILES = 'enable-span-multiple-tiles';
     static KEY_RESTORE_WINDOW_ORIGINAL_SIZE = 'restore-window-original-size';
@@ -250,6 +251,10 @@ export default class Settings {
 
     static set TILING_SYSTEM_DEACTIVATION_KEY(val: ActivationKey) {
         set_activationkey(Settings.KEY_TILING_SYSTEM_DEACTIVATION_KEY, val);
+    }
+
+    static get RIGHT_BUTTON_TOGGLE(): boolean {
+        return get_boolean(Settings.KEY_RIGHT_BUTTON_TOGGLE);
     }
 
     static get INNER_GAPS(): number {
