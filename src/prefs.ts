@@ -256,6 +256,15 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         );
         behaviourGroup.add(tilingSystemDeactivationRow);
 
+        const rightButtonToggleRow = this._buildSwitchRow(
+            Settings.KEY_RIGHT_BUTTON_TOGGLE,
+            _('Right mouse button toggles'),
+            _(
+                'When the right mouse button is used as a key, click it once while moving a window to toggle it instead of holding it',
+            ),
+        );
+        behaviourGroup.add(rightButtonToggleRow);
+
         const spanMultipleTilesRow = this._buildSwitchRow(
             Settings.KEY_SPAN_MULTIPLE_TILES,
             _('Span multiple tiles'),

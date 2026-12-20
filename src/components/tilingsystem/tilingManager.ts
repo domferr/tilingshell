@@ -73,11 +73,15 @@ export class TilingManager {
     private _isGrabbingWindow: boolean;
     private _rmbFilterId: number = 0;
     private _rmbFilterInstalled: boolean = false;
+    // shared across monitors: only the first RMB filter sees each click
+    private static _rmbToggled: boolean = false;
+    private static _rmbLastToggleTime: number = -1;
     private _movingWindowTimerDuration: number = 15;
     private _lastCursorPos: { x: number; y: number } | null = null;
     private _grabStartPosition: { x: number; y: number } | null = null;
     private _wasSpanMultipleTilesActivated: boolean;
     private _wasTilingSystemActivated: boolean;
+    private _wasTilingSystemDeactivated: boolean;
     private _snapAssistingInfo: SnapAssistingInfo;
 
     private _movingWindowTimerId: number | null = null;
@@ -93,6 +97,7 @@ export class TilingManager {
         this._isGrabbingWindow = false;
         this._wasSpanMultipleTilesActivated = false;
         this._wasTilingSystemActivated = false;
+        this._wasTilingSystemDeactivated = false;
         this._snapAssistingInfo = new SnapAssistingInfo();
         this._enableScaling = enableScaling;
         this._monitor = monitor;
@@ -561,6 +566,8 @@ export class TilingManager {
         }
 
         this._isGrabbingWindow = true;
+        TilingManager._rmbToggled = false;
+        TilingManager._rmbLastToggleTime = -1;
         this._installRmbFilterIfNeeded();
         this._movingWindowTimerId = GLib.timeout_add(
             GLib.PRIORITY_DEFAULT_IDLE,
@@ -591,6 +598,15 @@ export class TilingManager {
         // Swallow RMB press/release so Mutter's MOVING grab doesn't see them.
         // CLUTTER_BUTTON_SECONDARY === 3.
         if (event.get_button() === Clutter.BUTTON_SECONDARY) {
+            // in toggle mode every RMB press flips the state
+            if (
+                Settings.RIGHT_BUTTON_TOGGLE &&
+                t === Clutter.EventType.BUTTON_PRESS &&
+                event.get_time() !== TilingManager._rmbLastToggleTime
+            ) {
+                TilingManager._rmbLastToggleTime = event.get_time();
+                TilingManager._rmbToggled = !TilingManager._rmbToggled;
+            }
             return Clutter.EVENT_STOP;
         }
         return Clutter.EVENT_PROPAGATE;
@@ -667,6 +683,8 @@ export class TilingManager {
                 mask = Clutter.ModifierType.MOD4_MASK;
                 break;
             case ActivationKey.RIGHT_BUTTON:
+                if (Settings.RIGHT_BUTTON_TOGGLE)
+                    return TilingManager._rmbToggled;
                 // Clutter's native backend maps clutter_button=3 (RMB) to
                 // BUTTON2_MASK (see mutter src/backends/native/meta-seat-impl.c
                 // maskmap). BUTTON3_MASK is the middle button — do not use it.
@@ -796,9 +814,14 @@ export class TilingManager {
         const changedShowTilingSystem =
             Settings.TILING_SYSTEM &&
             isTilingSystemActivated !== this._wasTilingSystemActivated;
+        // a toggled deactivation key must take effect without moving the pointer
+        const changedDeactivation =
+            Settings.TILING_SYSTEM &&
+            isTilingSystemDeactivated !== this._wasTilingSystemDeactivated;
         if (
             !changedSpanMultipleTiles &&
             !changedShowTilingSystem &&
+            !changedDeactivation &&
             currPointerPos.x === this._lastCursorPos?.x &&
             currPointerPos.y === this._lastCursorPos?.y
         )
@@ -806,6 +829,7 @@ export class TilingManager {
 
         this._lastCursorPos = currPointerPos;
         this._wasTilingSystemActivated = isTilingSystemActivated;
+        this._wasTilingSystemDeactivated = isTilingSystemDeactivated;
         this._wasSpanMultipleTilesActivated = isSpanMultiTilesActivated;
 
         // layout must not be shown if it was disabled or if it is enabled but tiling system activation key is not pressed

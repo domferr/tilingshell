@@ -22,6 +22,11 @@
             <summary>Tiling system deactivation key</summary>
             <description>Which key to hold while moving a window to deactivate the tiling system.</description>
         </key>
+        <key name="right-button-toggle" type="b">
+            <default>false</default>
+            <summary>Right mouse button toggles</summary>
+            <description>When the right mouse button is used as tiling system activation, deactivation or span multiple tiles key, clicking it while moving a window toggles the key instead of requiring it to be held. The toggle state is shared by all keys assigned to the right mouse button and is reset when a new window drag starts.</description>
+        </key>
         <key name="enable-snap-assist" type="b">
             <default>true</default>
             <summary>Enable snap assist</summary>
