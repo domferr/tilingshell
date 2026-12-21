@@ -20,6 +20,7 @@ export default class EditableTilePreview extends TilePreview {
 
     private readonly _btn: St.Button;
     private readonly _containerRect: Mtk.Rectangle;
+    private _tileNumber?: number;
 
     private _sliders: (Slider | null)[];
     private _signals: (number | null)[];
@@ -159,8 +160,15 @@ export default class EditableTilePreview extends TilePreview {
         return super.connect(signal, callback);
     }
 
+    public setTileNumber(number?: number) {
+        if (number === this._tileNumber) return;
+        this._tileNumber = number;
+        this._updateLabelText();
+    }
+
     private _updateLabelText() {
-        this._btn.label = `${this.innerWidth}x${this.innerHeight}`;
+        const size = `${this.innerWidth}x${this.innerHeight}`;
+        this._btn.label = this._tileNumber === undefined ? size : `${this._tileNumber}\n${size}`;
     }
 
     private _onSliderMove(side: St.Side) {

@@ -770,3 +770,21 @@ msgstr "设置新快捷键"
 #: dist/prefs.js:1331
 msgid "Use Backspace to clear"
 msgstr "使用退格键（Backspace）清除"
+
+msgid "Numbered tile shortcuts"
+msgstr "数字分区快捷键"
+
+msgid "By default, press Ctrl+Shift+1–9 or Ctrl+Shift+0 to move the focused window to a tile."
+msgstr "默认按 Ctrl+Shift+1–9 或 Ctrl+Shift+0 将当前窗口移到对应分区。"
+
+msgid "Global tile numbering"
+msgstr "全局分区编号"
+
+msgid "Number tiles across monitors. Turn off to start at 1 on each monitor."
+msgstr "跨屏幕连续编号。关闭后，每块屏幕上的分区都从 1 开始编号。"
+
+msgid "Tile 0 is the tenth tile. Press Backspace to clear a shortcut."
+msgstr "第十个分区的编号为 0。按退格键可清除快捷键。"
+
+msgid "Move window to tile %d"
+msgstr "将窗口移到分区 %d"

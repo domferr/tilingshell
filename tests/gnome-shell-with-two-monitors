@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+# The test tool supplies the first virtual monitor.
+if [ "${1:-}" = --shell ]; then
+    shift
+    exec "$@" --virtual-monitor 1600x900
+fi
+
+# Isolate the whole bus, including services activated before Shell starts.
+home=$(mktemp -d)
+trap 'rm -rf -- "$home"' EXIT
+trap 'exit 1' HUP INT TERM
+export HOME="$home" XDG_RUNTIME_DIR="$home" TMPDIR="$home" GSETTINGS_BACKEND=memory
+export SHELL_BACKGROUND_IMAGE="$PWD/logo.png"
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME
+unset DBUS_SESSION_BUS_ADDRESS DISPLAY WAYLAND_DISPLAY XAUTHORITY
+dbus-run-session -- gnome-shell-test-tool --headless --disable-animations --wrap "$0 --shell" "$@"

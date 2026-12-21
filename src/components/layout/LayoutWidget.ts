@@ -5,13 +5,11 @@ import {
     buildTileGaps,
     enableScalingFactorSupport,
 } from '../../utils/ui';
-import { logger } from '../../utils/logger';
 import Layout from './Layout';
 import Tile from './Tile';
 import TileUtils from './TileUtils';
+import { getReadingOrder, TILE_SHORTCUT_DIGITS } from './tileOrder';
 import { registerGObjectClass } from '../../utils/gjs';
-
-const debug = logger('LayoutWidget');
 
 // export module LayoutWidget {
 export interface LayoutWidgetConstructorProperties
@@ -22,6 +20,7 @@ export interface LayoutWidgetConstructorProperties
     outerGaps: Clutter.Margin;
     containerRect?: Mtk.Rectangle;
     scalingFactor?: number;
+    tileNumberOffset?: number;
 }
 // }
 
@@ -37,6 +36,7 @@ export default class LayoutWidget<
     protected _innerGaps: Clutter.Margin;
     protected _outerGaps: Clutter.Margin;
     protected _scalingFactor: number;
+    private _tileNumberOffset?: number;
 
     constructor(params: LayoutWidgetConstructorProperties) {
         super({ styleClass: params.styleClass || '' });
@@ -44,6 +44,7 @@ export default class LayoutWidget<
         this._scalingFactor = 1;
         if (params.scalingFactor) this.scalingFactor = params.scalingFactor;
 
+        this._tileNumberOffset = params.tileNumberOffset;
         this._previews = [];
         this._containerRect = params.containerRect || buildRectangle();
         this._layout = params.layout || new Layout([], '');
@@ -85,7 +86,10 @@ export default class LayoutWidget<
                 this._outerGaps.top -
                 this._outerGaps.bottom,
         });
-        this._previews = this._layout.tiles.map((tile) => {
+        const tiles = this._tileNumberOffset !== undefined
+            ? getReadingOrder(this._layout.tiles)
+            : this._layout.tiles;
+        this._previews = tiles.map((tile, index) => {
             const tileRect = TileUtils.apply_props(
                 tile,
                 containerWithoutOuterGaps,
@@ -109,7 +113,12 @@ export default class LayoutWidget<
 
             if (isBottom) tileRect.height += this._outerGaps.bottom;
 
-            return this.buildTile(this, tileRect, gaps, tile);
+            const preview = this.buildTile(this, tileRect, gaps, tile);
+            if (this._tileNumberOffset !== undefined) {
+                const digit = TILE_SHORTCUT_DIGITS[this._tileNumberOffset + index];
+                if (digit !== undefined) preview.addTileNumber(digit);
+            }
+            return preview;
         });
     }
 
@@ -130,9 +139,15 @@ export default class LayoutWidget<
             containerRect: Mtk.Rectangle;
             innerGaps: Clutter.Margin;
             outerGaps: Clutter.Margin;
+            tileNumberOffset: number;
         }>,
     ): boolean {
         let trigger_relayout = this._previews.length === 0;
+        if (params && 'tileNumberOffset' in params) {
+            trigger_relayout ||=
+                this._tileNumberOffset !== params.tileNumberOffset;
+            this._tileNumberOffset = params.tileNumberOffset;
+        }
         if (params?.layout && this._layout !== params.layout) {
             this._layout = params.layout;
             trigger_relayout = true;
@@ -159,10 +174,7 @@ export default class LayoutWidget<
             trigger_relayout = true;
         }
 
-        if (!trigger_relayout) {
-            debug('relayout not needed');
-            return false;
-        }
+        if (!trigger_relayout) return false;
 
         this._previews?.forEach((preview) => {
             if (preview.get_parent() === this) this.remove_child(preview);

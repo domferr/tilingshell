@@ -1,6 +1,8 @@
 import { registerGObjectClass } from '../../utils/gjs';
 import { GObject, St, Clutter, Mtk, Meta, Shell } from '../../gi/ext';
 import Settings from '../../settings/settings';
+import GlobalState from '../../utils/globalState';
+import SignalHandling from '../../utils/signalHandling';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {
     buildMargin,
@@ -15,6 +17,7 @@ import TileUtils from '../layout/TileUtils';
 import Slider from './slider';
 import EditableTilePreview from './editableTilePreview';
 import Tile from '../layout/Tile';
+import { getReadingOrder, TILE_SHORTCUT_DIGITS } from '../layout/tileOrder';
 import HoverLine from './hoverLine';
 import { Monitor } from 'resource:///org/gnome/shell/ui/layout.js';
 import { getEventCoords } from '../../utils/gnomesupport';
@@ -23,6 +26,8 @@ export default class LayoutEditor extends St.Widget {
     static { registerGObjectClass(this) }
     
     private _layout: Layout;
+    private readonly _monitorIndex: number;
+    private readonly _signals = new SignalHandling();
     private _containerRect: Mtk.Rectangle;
     private _innerGaps: Clutter.Margin;
     private _outerGaps: Clutter.Margin;
@@ -72,6 +77,12 @@ export default class LayoutEditor extends St.Widget {
         this._hoverWidget = new HoverLine(this);
 
         this._layout = layout;
+        this._monitorIndex = monitor.index;
+        this._signals.connect(
+            GlobalState.get(),
+            GlobalState.SIGNAL_TILE_NUMBERING_CHANGED,
+            () => this._updateTileNumbers(),
+        );
         this._drawEditor();
         this.grab_key_focus();
 
@@ -106,6 +117,8 @@ export default class LayoutEditor extends St.Widget {
                 groups.get(id)?.push(prev);
             });
         });
+
+        this._updateTileNumbers();
 
         // build a slider for each group
         groups.forEach((tiles, groupdId) => {
@@ -189,6 +202,7 @@ export default class LayoutEditor extends St.Widget {
             rect,
             gaps,
         });
+        editableTile.connect('size-changed', () => this._updateTileNumbers());
         editableTile.open();
         editableTile.connect('clicked', (_, clicked_button: number) => {
             // St.ButtonMask.ONE is left click. 3 is right click (but for some reason St.ButtonMask.THREE is equal to 4, so we cannot use it)
@@ -318,6 +332,7 @@ export default class LayoutEditor extends St.Widget {
 
         this._hoverWidget.handleTileDestroy(editableTile);
         editableTile.destroy();
+        this._updateTileNumbers();
     }
 
     private deleteTile(editableTile: EditableTilePreview) {
@@ -337,8 +352,27 @@ export default class LayoutEditor extends St.Widget {
                 this._hoverWidget.handleTileDestroy(editableTile);
                 editableTile.destroy();
                 slider.destroy();
+                this._updateTileNumbers();
                 return;
             }
+        }
+    }
+
+    private _updateTileNumbers() {
+        const offset = GlobalState.get().getTileNumberOffset(
+            this._monitorIndex,
+            global.workspaceManager.get_active_workspace_index(),
+        );
+        const digits = new Map<Tile, number>();
+        if (offset !== undefined) {
+            getReadingOrder(this._layout.tiles).forEach((tile, index) => {
+                const digit = TILE_SHORTCUT_DIGITS[offset + index];
+                if (digit !== undefined) digits.set(tile, digit);
+            });
+        }
+        for (const child of this.get_children()) {
+            if (child instanceof EditableTilePreview)
+                child.setTileNumber(digits.get(child.tile));
         }
     }
 
@@ -361,6 +395,7 @@ export default class LayoutEditor extends St.Widget {
     }
 
     private _onDestroy() {
+        this._signals.disconnect();
         this._minimizedWindows.forEach((win) => win.unminimize());
 
         this.destroy_all_children();

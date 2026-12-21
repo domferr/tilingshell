@@ -102,6 +102,16 @@
             <summary>Enable keybindings</summary>
             <description>Move focused window through tiles by using keybindings.</description>
         </key>
+        <key name="enable-numbered-tiling" type="b">
+            <default>false</default>
+            <summary>Numbered tile shortcuts</summary>
+            <description>Move the focused window directly to a numbered tile with a keyboard shortcut.</description>
+        </key>
+        <key name="global-tile-numbering" type="b">
+            <default>true</default>
+            <summary>Global tile numbering</summary>
+            <description>Number tiles across all monitors instead of restarting at one on each monitor.</description>
+        </key>
         <key name="enable-autotiling" type="b">
             <default>false</default>
             <summary>Enable auto tiling</summary>
@@ -220,6 +230,46 @@
         </key>
 
         <!-- keybindings -->
+        <key type="as" name="move-window-to-tile-1">
+            <default><![CDATA[['<Control><Shift>1']]]></default>
+            <summary>Move focused window to tile 1</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-2">
+            <default><![CDATA[['<Control><Shift>2']]]></default>
+            <summary>Move focused window to tile 2</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-3">
+            <default><![CDATA[['<Control><Shift>3']]]></default>
+            <summary>Move focused window to tile 3</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-4">
+            <default><![CDATA[['<Control><Shift>4']]]></default>
+            <summary>Move focused window to tile 4</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-5">
+            <default><![CDATA[['<Control><Shift>5']]]></default>
+            <summary>Move focused window to tile 5</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-6">
+            <default><![CDATA[['<Control><Shift>6']]]></default>
+            <summary>Move focused window to tile 6</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-7">
+            <default><![CDATA[['<Control><Shift>7']]]></default>
+            <summary>Move focused window to tile 7</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-8">
+            <default><![CDATA[['<Control><Shift>8']]]></default>
+            <summary>Move focused window to tile 8</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-9">
+            <default><![CDATA[['<Control><Shift>9']]]></default>
+            <summary>Move focused window to tile 9</summary>
+        </key>
+        <key type="as" name="move-window-to-tile-0">
+            <default><![CDATA[['<Control><Shift>0']]]></default>
+            <summary>Move focused window to tile 0 (the tenth tile)</summary>
+        </key>
 		<key type="as" name="move-window-right">
 			<default><![CDATA[['<Super>Right']]]></default>
 			<summary>Move focused window to the tile to its right</summary>

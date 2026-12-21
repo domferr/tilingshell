@@ -1,5 +1,16 @@
 @use "constants";
 
+.tile-number {
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+.tile-preview .tile-number {
+    font-size: 24pt;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    color: white;
+}
+
 .custom-tile-preview {
     border-radius: constants.$base_border_radius;
 }

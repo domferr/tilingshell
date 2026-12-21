@@ -1,5 +1,6 @@
 import { registerGObjectClass } from '../utils/gjs';
 import Layout from '../components/layout/Layout';
+import { getReadingOrder, getTilesAcrossMonitors } from '../components/layout/tileOrder';
 import Settings from '../settings/settings';
 import SignalHandling from './signalHandling';
 import { GObject, Meta, Gio } from '../gi/ext';
@@ -14,6 +15,7 @@ export default class GlobalState extends GObject.Object {
     static { registerGObjectClass(this, {
         GTypeName: 'GlobalState',
         Signals: {
+            'tile-numbering-changed': { param_types: [] },
             'layouts-changed': {
                 param_types: [],
             },
@@ -31,6 +33,7 @@ export default class GlobalState extends GObject.Object {
         },
     })};
 
+    public static SIGNAL_TILE_NUMBERING_CHANGED = 'tile-numbering-changed';
     public static SIGNAL_LAYOUTS_CHANGED = 'layouts-changed';
 
     private static _instance: GlobalState | null;
@@ -60,6 +63,16 @@ export default class GlobalState extends GObject.Object {
         super();
 
         this._signals = new SignalHandling();
+        for (const key of [
+            Settings.KEY_ENABLE_MOVE_KEYBINDINGS,
+            Settings.KEY_ENABLE_NUMBERED_TILING,
+            Settings.KEY_GLOBAL_TILE_NUMBERING,
+        ]) {
+            this._signals.connect(Settings, key, () =>
+                this.emit(GlobalState.SIGNAL_TILE_NUMBERING_CHANGED),
+            );
+        }
+
         this._layouts = Settings.get_layouts_json();
         this._tilePreviewAnimationTime = 100;
         this._selected_layouts = new Map();
@@ -297,26 +310,48 @@ export default class GlobalState extends GObject.Object {
         this.emit(GlobalState.SIGNAL_LAYOUTS_CHANGED);
     }
 
+    public getNumberedTiles(workspaceIndex: number, monitorIndex: number) {
+        const globalNumbering = Settings.GLOBAL_TILE_NUMBERING;
+        const monitors = Main.layoutManager.monitors.filter(
+            (monitor) => globalNumbering || monitor.index === monitorIndex,
+        );
+        return getTilesAcrossMonitors(
+            monitors.map((monitor) => ({
+                index: monitor.index,
+                x: monitor.x,
+                y: monitor.y,
+                height: monitor.height,
+                tiles: this.getSelectedLayoutOfMonitor(
+                    monitor.index,
+                    workspaceIndex,
+                ).tiles,
+            })),
+        );
+    }
+
+    public getTileNumberOffset(
+        monitorIndex: number,
+        workspaceIndex: number,
+    ): number | undefined {
+        if (!Settings.NUMBERED_TILING_ACTIVE) return undefined;
+        if (!Settings.GLOBAL_TILE_NUMBERING) return 0;
+
+        let offset = 0;
+        for (const { index } of getReadingOrder(Main.layoutManager.monitors)) {
+            if (index === monitorIndex) return offset;
+            offset += this.getSelectedLayoutOfMonitor(index, workspaceIndex).tiles.length;
+        }
+        return undefined;
+    }
+
     public getSelectedLayoutOfMonitor(
         monitorIndex: number,
         workspaceIndex: number,
     ): Layout {
-        const selectedLayouts = Settings.get_selected_layouts();
-        if (workspaceIndex < 0 || workspaceIndex >= selectedLayouts.length)
-            workspaceIndex = 0;
-
-        const monitors_selected =
-            workspaceIndex < selectedLayouts.length
-                ? selectedLayouts[workspaceIndex]
-                : GlobalState.get().layouts[0].id;
-        if (monitorIndex < 0 || monitorIndex >= monitors_selected.length)
-            monitorIndex = 0;
-
-        return (
-            this._layouts.find(
-                (lay) => lay.id === monitors_selected[monitorIndex],
-            ) || this._layouts[0]
-        );
+        const workspace =
+            global.workspaceManager.get_workspace_by_index(workspaceIndex);
+        const id = workspace && this._selected_layouts.get(workspace)?.[monitorIndex];
+        return this._layouts.find(layout => layout.id === id) ?? this._layouts[0];
     }
 
     public get tilePreviewAnimationTime(): number {

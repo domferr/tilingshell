@@ -622,6 +622,36 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         );
         prefsPage.add(keybindingsGroup);
 
+        const numberedShortcuts = this._buildSwitchRow(
+            Settings.KEY_ENABLE_NUMBERED_TILING,
+            _('Numbered tile shortcuts'),
+            _(
+                'By default, press Ctrl+Shift+1–9 or Ctrl+Shift+0 to move the focused window to a tile.',
+            ),
+        );
+        const globalNumbering = this._buildSwitchRow(
+            Settings.KEY_GLOBAL_TILE_NUMBERING,
+            _('Global tile numbering'),
+            _(
+                'Number tiles across monitors. Turn off to start at 1 on each monitor.',
+            ),
+        );
+        Settings.bind(
+            Settings.KEY_ENABLE_NUMBERED_TILING,
+            globalNumbering,
+            'visible',
+            Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.NO_SENSITIVITY,
+        );
+        for (const row of [numberedShortcuts, globalNumbering]) {
+            Settings.bind(
+                Settings.KEY_ENABLE_MOVE_KEYBINDINGS,
+                row,
+                'sensitive',
+                Gio.SettingsBindFlags.GET,
+            );
+            keybindingsGroup.add(row);
+        }
+
         const gioSettings = this.getSettings();
         const keybindings: [
             string, // settings key
@@ -783,7 +813,7 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         // set if the keybinding was set or not by the user
         for (let i = 0; i < keybindings.length; i++) {
             keybindings[i][3] =
-                gioSettings.get_strv(keybindings[i][0])[0].length > 0;
+                gioSettings.get_strv(keybindings[i][0]).some(Boolean);
         }
 
         // draw keybindings set or not optional
@@ -861,6 +891,24 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
             );
             keybindingsDialogGroup.add(row);
         });
+
+        const numberedGroup = new Adw.PreferencesGroup({
+            title: _('Numbered tile shortcuts'),
+            description: _(
+                'Tile 0 is the tenth tile. Press Backspace to clear a shortcut.',
+            ),
+        });
+        keybindingsPage.add(numberedGroup);
+        for (const { digit, key } of Settings.NUMBERED_TILE_SHORTCUTS) {
+            numberedGroup.add(
+                this._buildShortcutButtonRow(
+                    key,
+                    undefined,
+                    gioSettings,
+                    _('Move window to tile %d').replace('%d', String(digit)),
+                ),
+            );
+        }
 
         const wrapAroundRow = this._buildSwitchRow(
             Settings.KEY_WRAPAROUND_FOCUS,
@@ -1336,7 +1384,7 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         backwardKey: string | undefined,
         gioSettings: Gio.Settings,
         title: string,
-        subtitle: string | undefined,
+        subtitle?: string,
         styleClass?: string,
     ) {
         const btn = new ShortcutSettingButton(settingsKey, gioSettings, backwardKey);
@@ -1512,12 +1560,12 @@ const ShortcutSettingButton = class extends Gtk.Button {
 
         // Bind signals
         this.connect('clicked', this._onActivated.bind(this));
-        gioSettings.connect(`changed::${settingsKey}`, () => {
-            [this.shortcut] = gioSettings.get_strv(settingsKey);
+        const syncShortcut = () => {
+            this.shortcut = gioSettings.get_strv(settingsKey)[0] ?? '';
             this._label.set_accelerator(this.shortcut);
-        });
-        [this.shortcut] = gioSettings.get_strv(settingsKey);
-        this._label.set_accelerator(this.shortcut);
+        };
+        gioSettings.connect(`changed::${settingsKey}`, syncShortcut);
+        syncShortcut();
         this.set_child(this._label);
     }
 

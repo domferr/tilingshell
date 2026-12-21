@@ -28,6 +28,9 @@ export default class KeyBindings extends GObject.Object {
             'move-window': {
                 param_types: [Meta.Display.$gtype, GObject.TYPE_INT], // Meta.Display, KeyBindingsDirection
             },
+            'move-window-to-tile': {
+                param_types: [Meta.Display.$gtype, GObject.TYPE_INT], // display, tile index
+            },
             'span-window': {
                 param_types: [Meta.Display.$gtype, GObject.TYPE_INT], // Meta.Display, KeyBindingsDirection
             },
@@ -63,6 +66,7 @@ export default class KeyBindings extends GObject.Object {
     })};
 
     private _signals: SignalHandling;
+    private _numberedShortcutsEnabled = false;
     private _cycleLayoutsAction?: number;
     private _cycleLayoutsBackwardAction?: number;
     private _nativeOverrideSignals: { obj: Gio.Settings; id: number }[] = [];
@@ -78,6 +82,11 @@ export default class KeyBindings extends GObject.Object {
             () => {
                 this._setupKeyBindings(extensionSettings);
             },
+        );
+        this._signals.connect(
+            Settings,
+            Settings.KEY_ENABLE_NUMBERED_TILING,
+            () => this._setNumberedShortcuts(Settings.NUMBERED_TILING_ACTIVE),
         );
         if (Settings.ENABLE_MOVE_KEYBINDINGS)
             this._setupKeyBindings(extensionSettings);
@@ -97,9 +106,29 @@ export default class KeyBindings extends GObject.Object {
         else this._removeKeybindings();
     }
 
+    private _setNumberedShortcuts(enabled: boolean) {
+        if (this._numberedShortcutsEnabled === enabled) return;
+        this._numberedShortcutsEnabled = enabled;
+        Settings.NUMBERED_TILE_SHORTCUTS.forEach(({ key }, index) => {
+            if (!enabled) {
+                Main.wm.removeKeybinding(key);
+                return;
+            }
+            Main.wm.addKeybinding(
+                key,
+                Settings.gioSetting,
+                Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+                Shell.ActionMode.NORMAL,
+                (display: Meta.Display) => {
+                    this.emit('move-window-to-tile', display, index);
+                },
+            );
+        });
+    }
+
     private _applyKeybindings(extensionSettings: Gio.Settings) {
-        // Disable native keybindings for Super + Left/Right
         this._overrideNatives(extensionSettings);
+        this._setNumberedShortcuts(Settings.NUMBERED_TILING_ACTIVE);
 
         Main.wm.addKeybinding(
             Settings.SETTING_SPAN_WINDOW_RIGHT,
@@ -396,6 +425,7 @@ export default class KeyBindings extends GObject.Object {
         );
         this._nativeOverrideSignals = [];
         this._restoreNatives();
+        this._setNumberedShortcuts(false);
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_RIGHT);
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_LEFT);
         Main.wm.removeKeybinding(Settings.SETTING_MOVE_WINDOW_UP);
@@ -442,6 +472,7 @@ export default class KeyBindings extends GObject.Object {
     }
 
     public destroy() {
+        this._signals.disconnect();
         this._removeKeybindings();
     }
 }
