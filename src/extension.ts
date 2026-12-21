@@ -250,6 +250,29 @@ export default class TilingShellExtension extends Extension {
         if (this._keybindings) {
             this._signals.connect(
                 this._keybindings,
+                'move-window-to-tile',
+                (_kb: KeyBindings, display: Meta.Display, tileIndex: number) => {
+                    const window = display.get_focus_window();
+                    if (
+                        !window ||
+                        window.windowType !== Meta.WindowType.NORMAL ||
+                        window.is_fullscreen()
+                    )
+                        return;
+
+                    const target = GlobalState.get().getNumberedTiles(
+                        window.get_workspace().index(),
+                        window.get_monitor(),
+                    )[tileIndex];
+                    if (target)
+                        this._tilingManagers[target.monitorIndex]?.onTileWindow(
+                            target.tile,
+                            window,
+                        );
+                },
+            );
+            this._signals.connect(
+                this._keybindings,
                 'move-window',
                 (
                     kb: KeyBindings,
@@ -407,7 +430,7 @@ export default class TilingShellExtension extends Extension {
             (_, tile: Tile, window: Meta.Window) => {
                 const monitorIndex = window.get_monitor();
                 const manager = this._tilingManagers[monitorIndex];
-                if (manager) manager.onTileFromWindowMenu(tile, window);
+                if (manager) manager.onTileWindow(tile, window);
             },
         );
 

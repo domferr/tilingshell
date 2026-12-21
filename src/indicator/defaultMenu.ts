@@ -177,6 +177,25 @@ export default class DefaultMenu implements CurrentMenu {
             layoutsPopupMenu,
         );
 
+        const numberingSwitch = new PopupMenu.PopupSwitchMenuItem(
+            _('Global tile numbering'),
+            Settings.GLOBAL_TILE_NUMBERING,
+        );
+        Settings.bind(Settings.KEY_GLOBAL_TILE_NUMBERING, numberingSwitch, 'state');
+        (this._indicator.menu as PopupMenu.PopupMenu).addMenuItem(numberingSwitch);
+        this._children.push(numberingSwitch);
+
+        const syncSwitch = () => {
+            numberingSwitch.visible =
+                Settings.NUMBERED_TILING_ACTIVE && getMonitors().length > 1;
+        };
+        syncSwitch();
+        this._signals.connect(
+            GlobalState.get(),
+            GlobalState.SIGNAL_TILE_NUMBERING_CHANGED,
+            syncSwitch,
+        );
+
         if (enableScalingFactor) {
             const monitor = Main.layoutManager.findMonitorForActor(
                 this._container,
@@ -242,6 +261,7 @@ export default class DefaultMenu implements CurrentMenu {
         );
 
         this._signals.connect(Main.layoutManager, 'monitors-changed', () => {
+            syncSwitch();
             if (!enableScalingFactor) return;
 
             const monitor = Main.layoutManager.findMonitorForActor(

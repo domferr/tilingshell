@@ -63,12 +63,14 @@ export default class TilingLayout extends LayoutWidget<DynamicTilePreview> {
         innerGaps: Clutter.Margin,
         outerGaps: Clutter.Margin,
         workarea: Mtk.Rectangle,
+        tileNumberOffset?: number,
         scalingFactor?: number,
     ) {
         super({
             containerRect: workarea,
             parent: global.windowGroup,
             layout,
+            tileNumberOffset,
             innerGaps,
             outerGaps,
             scalingFactor,

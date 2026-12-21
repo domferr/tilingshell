@@ -100,11 +100,13 @@ You can resize adjacent tiled windows together!
 
 ### Tile with Keyboard ###
 
-Move window through the tiles using keyboard shortcuts (<kbd>SUPER</kbd>+<kbd>←</kbd>/<kbd>↑</kbd>/<kbd>↓</kbd>/<kbd>→</kbd>). They can be customized from the preferences!
+Use **Super + Arrow** to move the focused window one tile at a time. To jump directly to a tile, turn on **Numbered tile shortcuts** in **Preferences → Keybindings**. Press **Ctrl + Shift** and the digit shown on the tile. The first ten tiles use **1–9**, then **0**. You can change or clear each binding under **View and Customize all the Shortcuts**.
+
+With **Global tile numbering** on, a shortcut can move the window across monitors. For example, if the first monitor has two stacked tiles and the second has two columns, **Ctrl + Shift + 3** sends the window to the first column on the second monitor. Turn the option off to start at 1 on each monitor and keep the window on its current screen.
+
+Numbers follow the active workspace’s layouts. Read each row from left to right, finishing one monitor before moving to the next. Changing a layout can shift the numbers on later monitors. Check the layout editor or hold **Ctrl** while dragging a window to see the numbers.
 
 [Tile with Keyboard Video](https://github.com/user-attachments/assets/6f8dedbb-2733-41d8-8a94-0fa62dffb915)
-
-> It can be enabled/disabled from the preferences
 
 <p align="right"><b>Go to Usage</b> <a href="#usage">⬆️</a></p>
 
@@ -228,6 +230,11 @@ To uninstall, first disable the extension and then remove it. To disable via the
 ```bash
 /usr/bin/gnome-extensions disable tilingshell@ferrarodomenico.com
 ```
+
+### Test numbered tiling
+
+- Run `npm test` with Node.js 22.18 or later to check the spatial ordering of tiles and monitors.
+- Run `npm run test:gnome` to build the extension and exercise keyboard input, window placement and preview labels in a temporary two-monitor Wayland session. This requires GNOME Shell 51, `gnome-shell-test-tool`, `gnome-shell-perf-helper` and `dbus-run-session`.
 
 ## Contributing
 

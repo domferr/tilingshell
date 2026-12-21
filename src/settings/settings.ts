@@ -1,6 +1,7 @@
 import { Gio, GObject, GLib } from '../gi/shared';
 import Layout from '../components/layout/Layout';
 import Tile from '../components/layout/Tile';
+import { TILE_SHORTCUT_DIGITS } from '../components/layout/tileOrder';
 
 export enum ActivationKey {
     NONE = -1,
@@ -102,10 +103,13 @@ export default class Settings {
     static KEY_ENABLE_BLUR_SNAP_ASSISTANT = 'enable-blur-snap-assistant';
     static KEY_ENABLE_BLUR_SELECTED_TILEPREVIEW = 'enable-blur-selected-tilepreview';
     static KEY_ENABLE_MOVE_KEYBINDINGS = 'enable-move-keybindings';
+    static KEY_ENABLE_NUMBERED_TILING = 'enable-numbered-tiling';
+    static KEY_GLOBAL_TILE_NUMBERING = 'global-tile-numbering';
     static KEY_ENABLE_AUTO_TILING = 'enable-autotiling';
     static KEY_RAISE_TOGETHER = 'raise-together';
     static KEY_RAISE_TOGETHER_CURRENT_MONITOR_ONLY =
         'raise-together-current-monitor-only';
+
     static KEY_ACTIVE_SCREEN_EDGES = 'active-screen-edges';
     static KEY_TOP_EDGE_MAXIMIZE = 'top-edge-maximize';
     static KEY_OVERRIDE_WINDOW_MENU = 'override-window-menu';
@@ -132,6 +136,11 @@ export default class Settings {
     static SETTING_MOVE_WINDOW_LEFT = 'move-window-left';
     static SETTING_MOVE_WINDOW_UP = 'move-window-up';
     static SETTING_MOVE_WINDOW_DOWN = 'move-window-down';
+    static readonly NUMBERED_TILE_SHORTCUTS = TILE_SHORTCUT_DIGITS.map(digit => ({
+        digit,
+        key: `move-window-to-tile-${digit}`,
+    }));
+
     static SETTING_SPAN_WINDOW_RIGHT = 'span-window-right';
     static SETTING_SPAN_WINDOW_LEFT = 'span-window-left';
     static SETTING_SPAN_WINDOW_UP = 'span-window-up';
@@ -341,6 +350,20 @@ export default class Settings {
 
     static set ENABLE_MOVE_KEYBINDINGS(val: boolean) {
         set_boolean(Settings.KEY_ENABLE_MOVE_KEYBINDINGS, val);
+    }
+
+    static get ENABLE_NUMBERED_TILING(): boolean {
+        return get_boolean(Settings.KEY_ENABLE_NUMBERED_TILING);
+    }
+
+    static get NUMBERED_TILING_ACTIVE(): boolean {
+        return (
+            Settings.ENABLE_MOVE_KEYBINDINGS && Settings.ENABLE_NUMBERED_TILING
+        );
+    }
+
+    static get GLOBAL_TILE_NUMBERING(): boolean {
+        return get_boolean(Settings.KEY_GLOBAL_TILE_NUMBERING);
     }
 
     static get ENABLE_AUTO_TILING(): boolean {

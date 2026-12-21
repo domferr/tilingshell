@@ -35,6 +35,21 @@ export default class TilePreview extends St.Widget {
             new Tile({ x: 0, y: 0, width: 0, height: 0, groups: [] });
     }
 
+    public addTileNumber(digit: number) {
+        const label = new St.Label({
+            text: String(digit),
+            styleClass: 'tile-number',
+            xAlign: Clutter.ActorAlign.CENTER,
+            yAlign: Clutter.ActorAlign.CENTER,
+        });
+        this.layout_manager = new Clutter.BinLayout();
+        this.add_child(label);
+        // Miniatures can be smaller than a single glyph at large text scales.
+        const [, , width, height] = label.get_preferred_size();
+        if (width > this.innerWidth || height > this.innerHeight)
+            label.destroy();
+    }
+
     public set gaps(gaps: Clutter.Margin) {
         const [, scalingFactor] = getScalingFactorOf(this);
         this._gaps.top = gaps.top * scalingFactor;

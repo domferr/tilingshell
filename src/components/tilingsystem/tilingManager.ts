@@ -134,6 +134,10 @@ export class TilingManager {
                     innerGaps,
                     outerGaps,
                     this._workArea,
+                    GlobalState.get().getTileNumberOffset(
+                        monitor.index,
+                        ws.index(),
+                    ),
                     monitorScalingFactor,
                 ),
             );
@@ -154,6 +158,7 @@ export class TilingManager {
         // build the snap assistant
         this._snapAssist = new SnapAssist(
             Main.uiGroup,
+            this._monitor.index,
             this._workArea,
             monitorScalingFactor,
         );
@@ -169,30 +174,17 @@ export class TilingManager {
         this._signals.connect(
             Settings,
             Settings.KEY_SETTING_SELECTED_LAYOUTS,
-            () => {
-                const ws = global.workspaceManager.get_active_workspace();
-                if (!ws) return;
-
-                const layout = GlobalState.get().getSelectedLayoutOfMonitor(
-                    this._monitor.index,
-                    ws.index(),
-                );
-                this._workspaceTilingLayout.get(ws)?.relayout({ layout });
-            },
+            this._relayoutWorkspaces.bind(this),
         );
         this._signals.connect(
             GlobalState.get(),
             GlobalState.SIGNAL_LAYOUTS_CHANGED,
-            () => {
-                const ws = global.workspaceManager.get_active_workspace();
-                if (!ws) return;
-
-                const layout = GlobalState.get().getSelectedLayoutOfMonitor(
-                    this._monitor.index,
-                    ws.index(),
-                );
-                this._workspaceTilingLayout.get(ws)?.relayout({ layout });
-            },
+            this._relayoutWorkspaces.bind(this),
+        );
+        this._signals.connect(
+            GlobalState.get(),
+            GlobalState.SIGNAL_TILE_NUMBERING_CHANGED,
+            this._relayoutWorkspaces.bind(this),
         );
 
         this._signals.connect(Settings, Settings.KEY_INNER_GAPS, () => {
@@ -265,6 +257,10 @@ export class TilingManager {
                         innerGaps,
                         outerGaps,
                         this._workArea,
+                        GlobalState.get().getTileNumberOffset(
+                            this._monitor.index,
+                            ws.index(),
+                        ),
                         monitorScalingFactor,
                     ),
                 );
@@ -320,6 +316,21 @@ export class TilingManager {
                 delete (window as ExtendedWindow).assignedTile;
             },
         );
+    }
+
+    private _relayoutWorkspaces() {
+        this._workspaceTilingLayout.forEach((tilingLayout, ws) => {
+            tilingLayout.relayout({
+                tileNumberOffset: GlobalState.get().getTileNumberOffset(
+                    this._monitor.index,
+                    ws.index(),
+                ),
+                layout: GlobalState.get().getSelectedLayoutOfMonitor(
+                    this._monitor.index,
+                    ws.index(),
+                ),
+            });
+        });
     }
 
     public onUntileWindow(window: Meta.Window, force: boolean): void {
@@ -486,6 +497,7 @@ export class TilingManager {
     }
 
     public set workArea(newWorkArea: Mtk.Rectangle) {
+        this._relayoutWorkspaces();
         if (newWorkArea.equal(this._workArea)) return;
 
         this._workArea = newWorkArea;
@@ -1332,7 +1344,7 @@ export class TilingManager {
         }
     }
 
-    public onTileFromWindowMenu(tile: Tile, window: Meta.Window) {
+    public onTileWindow(tile: Tile, window: Meta.Window) {
         this._easeWindowRectFromTile(tile, window);
     }
 
@@ -1360,11 +1372,11 @@ export class TilingManager {
             window.is_attached_dialog() ||
             window.minimized ||
             window.maximizedHorizontally ||
-            window.maximizedVertically
+            window.maximizedVertically ||
+            (window as ExtendedWindow).assignedTile
         )
             return;
 
-        (window as ExtendedWindow).assignedTile = undefined;
         const vacantTile = this._findEmptyTile(window);
         if (!vacantTile) return;
 

@@ -54,6 +54,7 @@ class SnapAssistContent extends St.BoxLayout {
     })};
 
     private readonly _container: St.Widget;
+    private readonly _monitorIndex: number;
 
     private _showing: boolean;
     private _signals: SignalHandling;
@@ -65,7 +66,7 @@ class SnapAssistContent extends St.BoxLayout {
     private _snapAssistantThreshold: number;
     private _snapAssistantAnimationTime: number;
 
-    constructor(container: St.Widget) {
+    constructor(container: St.Widget, monitorIndex: number) {
         super({
             name: 'snap_assist_content',
             xAlign: Clutter.ActorAlign.CENTER,
@@ -74,6 +75,7 @@ class SnapAssistContent extends St.BoxLayout {
             styleClass: 'popup-menu-content snap-assistant',
         });
         this._container = container;
+        this._monitorIndex = monitorIndex;
         this._container.add_child(this);
 
         this._signals = new SignalHandling();
@@ -216,6 +218,17 @@ class SnapAssistContent extends St.BoxLayout {
     }
 
     private open(ease: boolean = false) {
+        this._hoveredInfo?.[0].set_hover(false);
+        this._hoveredInfo = undefined;
+        const ws = global.workspaceManager.get_active_workspace_index();
+        const state = GlobalState.get();
+        const active = state.getSelectedLayoutOfMonitor(this._monitorIndex, ws);
+        const offset = state.getTileNumberOffset(this._monitorIndex, ws);
+        for (const preview of this._snapAssistLayouts) {
+            preview.relayout({
+                tileNumberOffset: preview.layout.id === active.id ? offset : undefined,
+            });
+        }
         // if it is the first time showing the snap assistant
         // then ensure the snap assistant is the topmost widget
         if (!this._showing)
@@ -234,6 +247,7 @@ class SnapAssistContent extends St.BoxLayout {
     }
 
     private _setLayouts(layouts: Layout[]) {
+        this._hoveredInfo = undefined;
         this._snapAssistLayouts.forEach((lay) => lay.destroy());
         this.remove_all_children();
 
@@ -405,6 +419,7 @@ export default class SnapAssist extends St.Widget {
 
     constructor(
         parent: Clutter.Actor,
+        monitorIndex: number,
         workArea: Mtk.Rectangle,
         scalingFactor?: number,
     ) {
@@ -414,7 +429,7 @@ export default class SnapAssist extends St.Widget {
         this.set_clip(0, 0, workArea.width, workArea.height);
         if (scalingFactor) enableScalingFactorSupport(this, scalingFactor);
 
-        this._content = new SnapAssistContent(this);
+        this._content = new SnapAssistContent(this, monitorIndex);
     }
 
     public set workArea(newWorkArea: Mtk.Rectangle) {
