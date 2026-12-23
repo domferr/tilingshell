@@ -442,6 +442,13 @@ export default class KeyBindings extends GObject.Object {
     }
 
     public destroy() {
+        // The Settings handler connected in the constructor outlives the
+        // instance otherwise: GNOME disables the extension on every lock and
+        // re-enables it on unlock, so each cycle left an old KeyBindings still
+        // listening to the setting. On the next toggle every stale instance ran
+        // _setupKeyBindings(), the oldest won addKeybinding() and the rest
+        // logged "Trying to re-add keybinding", leaving the shortcuts dead.
+        this._signals.disconnect();
         this._removeKeybindings();
     }
 }
