@@ -501,8 +501,23 @@ export default class EdgeTilingManager extends GObject.Object {
             return this._handleDefaultEdgeTiling(x, y, previewRect);
 
         if (isPointInsideRect({ x, y }, this._topCenter)) {
-            previewRect.width = this._workArea.width;
-            previewRect.height = this._workArea.height;
+            // Find the tile exactly at cursor position on top edge, unless
+            // the user wants to maximize when dragging against the top edge
+            const topTile = Settings.TOP_EDGE_MAXIMIZE
+                ? null
+                : this._findExactTileAtEdge('top', { x, y });
+
+            if (topTile) {
+                const newRect = this._createRectForSingleTile(topTile);
+                previewRect.x = newRect.x;
+                previewRect.y = newRect.y;
+                previewRect.width = newRect.width;
+                previewRect.height = newRect.height;
+            } else {
+                previewRect.width = this._workArea.width;
+                previewRect.height = this._workArea.height;
+            }
+
             this._activeEdgeTile = this._topCenter;
         } else if (isPointInsideRect({ x, y }, this._leftCenter)) {
             // Find the tile exactly at cursor position on left edge
