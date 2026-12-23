@@ -23,7 +23,9 @@ const MIN_RADIUS = 2;
 export default class SnapAssistTile extends TilePreview {
     static { registerGObjectClass(this) }
     
-    private _styleChangedSignalID: number | undefined;
+    private _styleChangedSignalID: number;
+    private _destroyed: boolean;
+    private _themeContext: St.ThemeContext | null;
 
     constructor(params: {
         parent?: Clutter.Actor;
@@ -94,13 +96,23 @@ export default class SnapAssistTile extends TilePreview {
             border-bottom-width: ${borderWidth[St.Side.BOTTOM]}px;
             border-left-width: ${borderWidth[St.Side.LEFT]}px;`);
 
+        this._destroyed = false;
         this._applyStyle();
-        this._styleChangedSignalID = St.ThemeContext.get_for_stage(
-            global.get_stage(),
-        ).connect('changed', () => {
-            this._applyStyle();
-        });
+        this._themeContext = St.ThemeContext.get_for_stage(global.get_stage());
+        this._styleChangedSignalID = this._themeContext.connect('changed', () =>
+            this._applyStyle(),
+        );
         this.connect('destroy', () => this.onDestroy());
+    }
+
+    vfunc_dispose() {
+        // The 'destroy' signal is not emitted when another extension reloads a
+        // stylesheet during session teardown and the actor is disposed from C:
+        // without this the ThemeContext connection outlives the actor and the
+        // next theme change reaches _applyStyle() on a disposed object.
+        this._destroyed = true;
+        this.onDestroy();
+        super.vfunc_dispose();
     }
 
     _init() {
@@ -109,6 +121,8 @@ export default class SnapAssistTile extends TilePreview {
     }
 
     _applyStyle() {
+        if (this._destroyed) return;
+
         // the tile will be light or dark, following the text color
         const [hasColor, { red, green, blue }] =
             this.get_theme_node().lookup_color('color', true);
@@ -124,11 +138,15 @@ export default class SnapAssistTile extends TilePreview {
     }
 
     onDestroy(): void {
-        if (this._styleChangedSignalID) {
-            St.ThemeContext.get_for_stage(global.get_stage()).disconnect(
-                this._styleChangedSignalID,
-            );
-            this._styleChangedSignalID = undefined;
+        if (!this._styleChangedSignalID || !this._themeContext) return;
+
+        const themeContext = this._themeContext;
+        const signalID = this._styleChangedSignalID;
+        this._styleChangedSignalID = 0;
+        try {
+            themeContext.disconnect(signalID);
+        } catch {
+            // The theme context is already gone: nothing left to disconnect.
         }
     }
 }

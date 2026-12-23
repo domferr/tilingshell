@@ -20,6 +20,9 @@ export default class SelectionTilePreview extends TilePreview {
     })};
 
     private _blur: boolean;
+    private _destroyed: boolean;
+    private _themeContext: St.ThemeContext | null;
+    private _styleChangedSignalID: number;
 
     constructor(params: {
         parent: Clutter.Actor;
@@ -30,6 +33,9 @@ export default class SelectionTilePreview extends TilePreview {
         super(params);
 
         this._blur = false;
+        this._destroyed = false;
+        this._themeContext = null;
+        this._styleChangedSignalID = 0;
 
         Settings.bind(
             Settings.KEY_ENABLE_BLUR_SELECTED_TILEPREVIEW,
@@ -39,18 +45,36 @@ export default class SelectionTilePreview extends TilePreview {
         );
 
         this._recolor();
-        const styleChangedSignalID = St.ThemeContext.get_for_stage(
-            global.get_stage(),
-        ).connect('changed', () => {
-            this._recolor();
-        });
-        this.connect('destroy', () =>
-            St.ThemeContext.get_for_stage(global.get_stage()).disconnect(
-                styleChangedSignalID,
-            ),
+        this._themeContext = St.ThemeContext.get_for_stage(global.get_stage());
+        this._styleChangedSignalID = this._themeContext.connect('changed', () =>
+            this._recolor(),
         );
+        this.connect('destroy', () => this._disconnectThemeContext());
         this._rect.width = this.gaps.left + this.gaps.right;
         this._rect.height = this.gaps.top + this.gaps.bottom;
+    }
+
+    vfunc_dispose() {
+        // The 'destroy' signal is not emitted when another extension reloads a
+        // stylesheet during session teardown and the actor is disposed from C:
+        // without this the ThemeContext connection outlives the actor and the
+        // next theme change reaches _recolor() on a disposed object.
+        this._destroyed = true;
+        this._disconnectThemeContext();
+        super.vfunc_dispose();
+    }
+
+    private _disconnectThemeContext() {
+        if (this._styleChangedSignalID === 0 || !this._themeContext) return;
+
+        const themeContext = this._themeContext;
+        const signalID = this._styleChangedSignalID;
+        this._styleChangedSignalID = 0;
+        try {
+            themeContext.disconnect(signalID);
+        } catch {
+            // The theme context is already gone: nothing left to disconnect.
+        }
     }
 
     set blur(value: boolean) {
@@ -76,6 +100,8 @@ export default class SelectionTilePreview extends TilePreview {
     }
 
     _recolor() {
+        if (this._destroyed) return;
+
         this.set_style(null);
 
         const backgroundColor = this.get_theme_node()
