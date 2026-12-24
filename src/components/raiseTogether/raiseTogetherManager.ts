@@ -6,7 +6,7 @@ import ExtendedWindow from '../tilingsystem/extendedWindow';
 
 export class RaiseTogetherManager {
     private readonly _signals: SignalHandling;
-    private readonly _raiseId: { [windowId: string]: { id: number, win: Meta.Window } }; // map window id to 'raised' signal id
+    private readonly _raiseId: { [windowId: string]: { id: number, unmanagedId: number, win: Meta.Window } }; // map window id to its signal ids
 
     constructor() {
         this._signals = new SignalHandling();
@@ -28,7 +28,9 @@ export class RaiseTogetherManager {
 
         const toDelete: string[] = [];
         Object.keys(this._raiseId).forEach((key) => {
-            this._raiseId[key].win.disconnect(this._raiseId[key].id);
+            const { id, unmanagedId, win } = this._raiseId[key];
+            win.disconnect(id);
+            win.disconnect(unmanagedId);
             toDelete.push(key);
         });
         toDelete.forEach((key) => delete this._raiseId[key]);
@@ -52,15 +54,18 @@ export class RaiseTogetherManager {
     }
 
     private _connectRaisedSignal(window: Meta.Window) {
-        const raisedId = this._signals.connect(window, "raised", () => {
+        // Not connected through SignalHandling: it keeps one handler per signal
+        // name, so destroy() would disconnect the last window's handler twice
+        const raisedId = window.connect("raised", () => {
             if (!(window as ExtendedWindow).assignedTile) return; // window not tiled
 
             this._onTiledWindowRaised(window);
         });
-        this._raiseId[window.get_id()] = { id: raisedId, win: window };
-        window.connect("unmanaged", () => {
-            delete this._raiseId[window.get_id()];
+        const windowId = window.get_id();
+        const unmanagedId = window.connect("unmanaged", () => {
+            delete this._raiseId[windowId];
         });
+        this._raiseId[windowId] = { id: raisedId, unmanagedId, win: window };
     }
 
     private _onTiledWindowRaised(tiledWindow: Meta.Window) {
