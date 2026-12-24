@@ -833,6 +833,11 @@ export class TilingManager {
                 }
 
                 if (Settings.SNAP_ASSIST) {
+                    this._snapAssist.selectedLayoutId =
+                        GlobalState.get().getSelectedLayoutOfMonitor(
+                            this._monitor.index,
+                            currentWs.index(),
+                        ).id;
                     this._snapAssist.onMovingWindow(
                         window,
                         currPointerPos,

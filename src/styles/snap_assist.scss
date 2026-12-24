@@ -35,3 +35,14 @@ $snap-assist-tile-border-radius: 6px;
     border-color: rgba(94, 94, 94, 0.7);
     background-color: rgba(154, 154, 154, 0.6);
 }
+
+// outline the layout currently in use, like the checked button of the indicator
+.snap-assist-layout.selected {
+    .snap-assist-tile {
+        border-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .snap-assist-tile.dark {
+        border-color: #6c6c6c;
+    }
+}

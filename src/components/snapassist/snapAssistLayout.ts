@@ -23,9 +23,15 @@ export default class SnapAssistLayout extends LayoutWidget<SnapAssistTile> {
             layout,
             innerGaps,
             outerGaps,
+            styleClass: 'snap-assist-layout',
         });
         this.set_size(width, height);
         super.relayout();
+    }
+
+    public set selected(value: boolean) {
+        if (value) this.add_style_class_name('selected');
+        else this.remove_style_class_name('selected');
     }
 
     buildTile(

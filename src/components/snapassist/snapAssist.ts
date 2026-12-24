@@ -64,6 +64,7 @@ class SnapAssistContent extends St.BoxLayout {
     private _blur: boolean;
     private _snapAssistantThreshold: number;
     private _snapAssistantAnimationTime: number;
+    private _selectedLayoutId = '';
 
     constructor(container: St.Widget) {
         super({
@@ -137,6 +138,15 @@ class SnapAssistContent extends St.BoxLayout {
 
     private set snapAssistantThreshold(value: number) {
         this._snapAssistantThreshold = value * getScalingFactorOf(this)[1];
+    }
+
+    public set selectedLayoutId(id: string) {
+        if (this._selectedLayoutId === id) return;
+
+        this._selectedLayoutId = id;
+        this._snapAssistLayouts.forEach((lay) => {
+            lay.selected = lay.layout.id === id;
+        });
     }
 
     private set snapAssistantAnimationTime(value: number) {
@@ -253,6 +263,7 @@ class SnapAssistContent extends St.BoxLayout {
                 width,
                 height,
             );
+            saLay.selected = lay.id === this._selectedLayoutId;
             // build and place a spacer
             if (ind < layouts.length - 1) {
                 this.add_child(
@@ -421,6 +432,10 @@ export default class SnapAssist extends St.Widget {
         this.set_position(newWorkArea.x, newWorkArea.y);
         this.set_width(newWorkArea.width);
         this.set_clip(0, 0, newWorkArea.width, newWorkArea.height);
+    }
+
+    public set selectedLayoutId(id: string) {
+        this._content.selectedLayoutId = id;
     }
 
     public onMovingWindow(
