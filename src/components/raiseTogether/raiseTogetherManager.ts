@@ -5,6 +5,9 @@ import { getWindows } from '../../utils/ui';
 import ExtendedWindow from '../tilingsystem/extendedWindow';
 
 export class RaiseTogetherManager {
+    // true while the tiled windows are being raised by this extension
+    private static _isRaising = false;
+
     private readonly _signals: SignalHandling;
     private readonly _raiseId: { [windowId: string]: { id: number, win: Meta.Window } }; // map window id to 'raised' signal id
 
@@ -64,6 +67,19 @@ export class RaiseTogetherManager {
     }
 
     private _onTiledWindowRaised(tiledWindow: Meta.Window) {
+        // Blocking the known handlers is not enough: any handler left unblocked
+        // would raise all the windows again, endlessly, and freeze the shell
+        if (RaiseTogetherManager._isRaising) return;
+
+        RaiseTogetherManager._isRaising = true;
+        try {
+            this._raiseTiledWindows(tiledWindow);
+        } finally {
+            RaiseTogetherManager._isRaising = false;
+        }
+    }
+
+    private _raiseTiledWindows(tiledWindow: Meta.Window) {
         const workspace = tiledWindow.get_workspace();
         const monitorIndex = tiledWindow.get_monitor();
         getWindows(workspace).forEach(winSameWorkspace => {
