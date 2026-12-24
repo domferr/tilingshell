@@ -83,6 +83,7 @@ export class TilingManager {
     private _movingWindowTimerId: number | null = null;
 
     private readonly _signals: SignalHandling;
+    private readonly _grabSignals = new SignalHandling();
     private readonly _debug: (..._content: unknown[]) => void;
 
     /**
@@ -473,6 +474,7 @@ export class TilingManager {
             GLib.Source.remove(this._movingWindowTimerId);
             this._movingWindowTimerId = null;
         }
+        this._grabSignals.disconnect();
         this._signals.disconnect();
         this._isGrabbingWindow = false;
         this._removeRmbFilterIfInstalled();
@@ -506,7 +508,7 @@ export class TilingManager {
         if (this._isGrabbingWindow) return;
 
         TouchPointer.get().updateWindowPosition(window.get_frame_rect());
-        this._signals.connect(
+        this._grabSignals.connect(
             global.stage,
             'touch-event',
             (_source, event: Clutter.Event) => {
@@ -515,7 +517,7 @@ export class TilingManager {
             },
         );
         // Add Wacom tablet support, listen to tablet events
-        this._signals.connect(
+        this._grabSignals.connect(
             global.stage,
             'captured-event',
             (_source, event: Clutter.Event) => {
@@ -545,7 +547,7 @@ export class TilingManager {
             Settings.ENABLE_BLUR_SNAP_ASSISTANT ||
             Settings.ENABLE_BLUR_SELECTED_TILEPREVIEW
         ) {
-            this._signals.connect(window, 'position-changed', () => {
+            this._grabSignals.connect(window, 'position-changed', () => {
                 if (Settings.ENABLE_BLUR_SELECTED_TILEPREVIEW) {
                     this._selectedTilesPreview
                         .get_effect('blur')
@@ -892,7 +894,7 @@ export class TilingManager {
         this._removeRmbFilterIfInstalled();
         this._grabStartPosition = null;
 
-        this._signals.disconnect(window);
+        this._grabSignals.disconnect();
         TouchPointer.get().reset();
 
         const currentWs = window.get_workspace();
