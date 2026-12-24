@@ -95,7 +95,14 @@ export default class TilingShellExtension extends Extension {
                 Settings.ENABLE_WINDOW_BORDER;
         }
 
-        if (Settings.LAST_VERSION_NAME_INSTALLED !== '17.3') {
+        // versions are like "17.3" or "18.0-candidate"
+        const backward = Settings.gioSetting.get_strv(
+            Settings.SETTING_CYCLE_LAYOUTS_BACKWARD,
+        );
+        if (
+            parseFloat(Settings.LAST_VERSION_NAME_INSTALLED) < 17.3 &&
+            !backward.some((shortcut) => shortcut !== '')
+        ) {
             debug('apply compatibility changes for 17.3');
 
             // if users used cycle layouts keybinding, enable the backwards one
@@ -103,6 +110,11 @@ export default class TilingShellExtension extends Extension {
                 `<Shift>${Settings.gioSetting.get_strv(Settings.SETTING_CYCLE_LAYOUTS)}`
             ]);
         }
+
+        // remember this version, so the changes above are applied only once
+        const version = this.metadata['version-name'];
+        if (version && version !== Settings.LAST_VERSION_NAME_INSTALLED)
+            Settings.LAST_VERSION_NAME_INSTALLED = version;
     }
 
     private _onInstall() {
