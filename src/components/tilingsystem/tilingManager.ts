@@ -974,6 +974,13 @@ export class TilingManager {
             );
         }
 
+        if (
+            wasEdgeTiling &&
+            Settings.EDGE_TILING_SYNC_LAYOUT &&
+            Settings.EDGE_TILING_MODE === EdgeTilingMode.DEFAULT
+        )
+            this._syncLayoutWithEdgeTiling(window);
+
         if (!tilingLayout || !canShowTilingSuggestions) return;
 
         // retrieve the current layout for the monitor and workspace
@@ -1210,6 +1217,61 @@ export class TilingManager {
             }),
         );
         return this._monitor.index === pointerMonitorIndex;
+    }
+
+    /**
+     * Select the layout made of quarters (2x2) or halves (side by side),
+     * depending on where the window was tiled by the edge tiling.
+     * Nothing changes if the user has no such layout.
+     */
+    private _syncLayoutWithEdgeTiling(window: Meta.Window) {
+        const edgeTile = (window as ExtendedWindow).assignedTile;
+        if (!edgeTile) return;
+
+        const isHalf = (size: number) => Math.abs(size - 0.5) < 0.01;
+        const isQuarterTile = (tile: Tile) =>
+            isHalf(tile.width) && isHalf(tile.height);
+        const isHalfTile = (tile: Tile) =>
+            isHalf(tile.width) && tile.height > 0.99;
+
+        let matches: (layout: Layout) => boolean;
+        if (isQuarterTile(edgeTile)) {
+            matches = (layout) =>
+                layout.tiles.length === 4 && layout.tiles.every(isQuarterTile);
+        } else if (isHalfTile(edgeTile)) {
+            // a layout made of halves has no place for a window which
+            // is already tiled to a quarter of this monitor
+            const hasQuarterWindow = getWindows(window.get_workspace()).some(
+                (win) => {
+                    const tile = (win as ExtendedWindow).assignedTile;
+                    return (
+                        win !== window &&
+                        !win.minimized &&
+                        win.get_monitor() === this._monitor.index &&
+                        tile !== undefined &&
+                        isQuarterTile(tile)
+                    );
+                },
+            );
+            if (hasQuarterWindow) return;
+
+            matches = (layout) =>
+                layout.tiles.length === 2 && layout.tiles.every(isHalfTile);
+        } else return;
+
+        const selectedLayout = GlobalState.get().getSelectedLayoutOfMonitor(
+            this._monitor.index,
+            window.get_workspace().index(),
+        );
+        if (matches(selectedLayout)) return;
+
+        const layout = GlobalState.get().layouts.find(matches);
+        if (!layout) return;
+
+        GlobalState.get().setSelectedLayoutOfMonitor(
+            layout.id,
+            this._monitor.index,
+        );
     }
 
     private _showEdgeTiling(

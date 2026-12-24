@@ -415,6 +415,20 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         );
         activeScreenEdgesGroup.add(edgeTilingBehaviourRow);
 
+        const edgeTilingSyncLayoutRow = this._buildSwitchRow(
+            Settings.KEY_EDGE_TILING_SYNC_LAYOUT,
+            _('Sync layout when tiling to the screen edges'),
+            _(
+                'Change the active layout to the one made of halves or quarters when tiling a window to a half or a quarter of the screen',
+            ),
+        );
+        Settings.bind(
+            Settings.KEY_ACTIVE_SCREEN_EDGES,
+            edgeTilingSyncLayoutRow,
+            'sensitive',
+        );
+        activeScreenEdgesGroup.add(edgeTilingSyncLayoutRow);
+
         prefsPage.add(activeScreenEdgesGroup);
 
         // Windows suggestions section

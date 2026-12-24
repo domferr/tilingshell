@@ -32,6 +32,11 @@
             <summary>Sync layout when tiling with Snap Assistant</summary>
             <description>Change the desktop layout to match the layout used when tiling a window with Snap Assistant.</description>
         </key>
+        <key name="edge-tiling-sync-layout" type="b">
+            <default>false</default>
+            <summary>Sync layout when tiling to the screen edges</summary>
+            <description>When tiling a window to a half or a quarter of the screen from its edges, change the desktop layout to one made of halves or quarters.</description>
+        </key>
         <key name="show-indicator" type="b">
             <default>true</default>
             <summary>Shows indicator</summary>
