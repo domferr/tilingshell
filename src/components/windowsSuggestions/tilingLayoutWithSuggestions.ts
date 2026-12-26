@@ -1,7 +1,11 @@
 import { registerGObjectClass } from '../../utils/gjs';
 import { Clutter, Mtk, Meta } from '../../gi/ext';
 import Layout from '../layout/Layout';
-import { buildRectangle, isPointInsideRect } from '../../utils/ui';
+import {
+    buildRectangle,
+    isPointInsideRect,
+    saveOriginalSize,
+} from '../../utils/ui';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import GlobalState from '../../utils/globalState';
 import ExtendedWindow from '../tilingsystem/extendedWindow';
@@ -330,8 +334,7 @@ export default class TilingLayoutWithSuggestions extends LayoutWidget<Suggestion
         if (nonTiledWin.is_fullscreen()) nonTiledWin.unmake_fullscreen();
         if (nonTiledWin.minimized) nonTiledWin.unminimize();
 
-        const winRect = nonTiledWin.get_frame_rect();
-        (nonTiledWin as ExtendedWindow).originalSize = winRect.copy();
+        saveOriginalSize(nonTiledWin, nonTiledWin.get_frame_rect());
 
         // create a static clone and hide the live clone
         // then we can change the actual window size
