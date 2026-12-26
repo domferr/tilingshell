@@ -66,6 +66,10 @@ msgstr "نقل إلى أقصى مربع على اليسار"
 msgid "Move to rightmost tile"
 msgstr "نقل إلى أقصى مربع على اليمين"
 
+#: dist/indicator/defaultMenu.js:43
+msgid "Monitor"
+msgstr "الشاشة"
+
 #: dist/indicator/defaultMenu.js:297
 msgid "Edit Layouts"
 msgstr "تحرير التخطيطات"
@@ -326,6 +330,26 @@ msgid ""
 "together"
 msgstr "عند رفع نافذة مقسّمة، تُرفع جميع النوافذ المقسّمة إلى المقدمة معًا"
 
+#: dist/prefs.js:289
+msgid "Raise tiled windows together: limit to current display"
+msgstr "رفع النوافذ المقسّمة معًا: الاقتصار على الشاشة الحالية"
+
+#: dist/prefs.js:291
+msgid ""
+"When raising tiled windows together, only raise tiled windows on the same "
+"display as the window being raised"
+msgstr "عند رفع النوافذ المقسّمة معًا، تُرفع فقط النوافذ الموجودة على شاشة النافذة المرفوعة نفسها"
+
+#: dist/prefs.js:302
+msgid "Sync layout across workspaces"
+msgstr "مزامنة التخطيط بين مساحات العمل"
+
+#: dist/prefs.js:304
+msgid ""
+"When a layout is selected, apply it to all workspaces instead of just the "
+"active one"
+msgstr "عند تحديد تخطيط، طبّقه على كل مساحات العمل بدلًا من النشطة فقط"
+
 #: dist/prefs.js:288
 msgid "Screen Edges"
 msgstr "حواف الشاشة"
@@ -526,6 +550,10 @@ msgstr "تمديد النافذة المركّز عليها إلى جميع ال
 msgid "Untile focused window"
 msgstr "إلغاء تقسيم النافذة المركّز عليها"
 
+#: dist/prefs.js:636
+msgid "Untile all windows from current workspace"
+msgstr "إلغاء تقسيم جميع النوافذ في مساحة العمل الحالية"
+
 #: dist/prefs.js:616
 msgid "Move window to the center"
 msgstr "نقل النافذة إلى المنتصف"
@@ -713,6 +741,14 @@ msgstr "دقيق"
 #: dist/prefs.js:1027
 msgid "Follow currently selected layout"
 msgstr "اتباع التخطيط المحدد حاليًا"
+
+#: dist/prefs.js:1160
+msgid "Right Mouse Button"
+msgstr "زر الفأرة الأيمن"
+
+#: dist/prefs.js:1162
+msgid "(None)"
+msgstr "(لا شيء)"
 
 #: dist/prefs.js:1216
 msgid "Choose custom color"
