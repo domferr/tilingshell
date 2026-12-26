@@ -10,6 +10,7 @@ import {
     getWindows,
     isPointInsideRect,
     isTileOnContainerBorder,
+    saveOriginalSize,
     squaredEuclideanDistance,
 } from '../../utils/ui';
 import TilingLayout from '../../components/tilingsystem/tilingLayout';
@@ -442,7 +443,7 @@ export class TilingManager {
         }
 
         if (!(window as ExtendedWindow).assignedTile && !isMaximized)
-            (window as ExtendedWindow).originalSize = windowRectCopy;
+            saveOriginalSize(window, windowRectCopy);
 
         if (spanFlag) {
             destination.rect = destination.rect.union(windowRectCopy);
@@ -958,9 +959,7 @@ export class TilingManager {
 
         if (window.maximizedHorizontally || window.maximizedVertically) return;
 
-        (window as ExtendedWindow).originalSize = window
-            .get_frame_rect()
-            .copy();
+        saveOriginalSize(window, window.get_frame_rect());
         (window as ExtendedWindow).assignedTile = new Tile({
             ...TileUtils.build_tile(selectedTilesRect, this._workArea),
         });
@@ -1071,15 +1070,18 @@ export class TilingManager {
         )
             return;
 
-        // apply animations when tiling the window
+        // apply animations when tiling the window. Skip them if the current size
+        // is empty, because GNOME Shell divides by it to compute the scale
         windowActor.remove_all_transitions();
-        // @ts-expect-error "Main.wm has the "private" function _prepareAnimationInfo"
-        Main.wm._prepareAnimationInfo(
-            global.windowManager,
-            windowActor,
-            beforeRect.copy(),
-            Meta.SizeChange.UNMAXIMIZE,
-        );
+        if (beforeRect.width > 0 && beforeRect.height > 0) {
+            // @ts-expect-error "Main.wm has the "private" function _prepareAnimationInfo"
+            Main.wm._prepareAnimationInfo(
+                global.windowManager,
+                windowActor,
+                beforeRect.copy(),
+                Meta.SizeChange.UNMAXIMIZE,
+            );
+        }
 
         // move and resize the window to the current selection
         window.move_to_monitor(this._monitor.index);
@@ -1305,11 +1307,8 @@ export class TilingManager {
         const rememberOriginalSize = !isMaximized;
         if (isMaximized) unmaximizeWindow(window);
 
-        if (rememberOriginalSize && !(window as ExtendedWindow).assignedTile) {
-            (window as ExtendedWindow).originalSize = window
-                .get_frame_rect()
-                .copy();
-        }
+        if (rememberOriginalSize && !(window as ExtendedWindow).assignedTile)
+            saveOriginalSize(window, window.get_frame_rect());
         (window as ExtendedWindow).assignedTile = TileUtils.build_tile(
             buildRectangle({
                 x: scaledRect.x,

@@ -2,6 +2,7 @@ import { St, Meta, Mtk, Clutter, Gio, GLib } from '../gi/ext';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Monitor } from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
+import ExtendedWindow from '../components/tilingsystem/extendedWindow';
 
 export const getMonitors = (): Monitor[] => Main.layoutManager.monitors;
 
@@ -244,4 +245,17 @@ export function squaredEuclideanDistance(
         (pointA.x - pointB.x) * (pointA.x - pointB.x) +
         (pointA.y - pointB.y) * (pointA.y - pointB.y)
     );
+}
+
+/**
+ * Remembers the size a window has before being tiled, to restore it later.
+ *
+ * The frame rect can be empty when a Wayland client provides an invalid window
+ * geometry. An empty size must not be remembered, otherwise restoring it would
+ * shrink the window to its minimum size.
+ */
+export function saveOriginalSize(window: Meta.Window, rect: Mtk.Rectangle) {
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    (window as ExtendedWindow).originalSize = rect.copy();
 }
