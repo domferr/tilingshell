@@ -373,6 +373,16 @@ export class TilingManager {
             return true;
         }
 
+        // how far the search point goes past the window's edge, so it lands
+        // in the neighbouring tile instead of on the current one
+        const enlargeFactor = Math.max(
+            64, // if the gaps are all 0 we choose 64 instead
+            tilingLayout.innerGaps.right,
+            tilingLayout.innerGaps.left,
+            tilingLayout.innerGaps.top,
+            tilingLayout.innerGaps.bottom,
+        );
+
         // find the nearest tile
         // direction is NODIRECTION -> move to the center of the screen
         if (direction === KeyBindingsDirection.NODIRECTION) {
@@ -393,13 +403,6 @@ export class TilingManager {
                 tile: TileUtils.build_tile(rect, this._workArea),
             };
         } else if (window.get_monitor() === this._monitor.index) {
-            const enlargeFactor = Math.max(
-                64, // if the gaps are all 0 we choose 64 instead
-                tilingLayout.innerGaps.right,
-                tilingLayout.innerGaps.left,
-                tilingLayout.innerGaps.top,
-                tilingLayout.innerGaps.bottom,
-            );
             destination = tilingLayout.findNearestTileDirection(
                 windowRectCopy,
                 direction,
@@ -410,7 +413,36 @@ export class TilingManager {
             destination = tilingLayout.findNearestTile(windowRectCopy);
         }
 
-        // if the window is already on the desired tile
+        // A window resized by its edge still carries the tile it was assigned
+        // to, so the search above resolves back onto that same tile and the
+        // keybinding does nothing. When the window no longer fills its tile,
+        // search from the tile itself so the move starts where it was tiled.
+        const assignedTile = (window as ExtendedWindow).assignedTile;
+        if (
+            assignedTile &&
+            destination &&
+            window.get_monitor() === this._monitor.index &&
+            assignedTile.x === destination.tile.x &&
+            assignedTile.y === destination.tile.y &&
+            assignedTile.width === destination.tile.width &&
+            assignedTile.height === destination.tile.height &&
+            !windowRectCopy.equal(destination.rect)
+        ) {
+            destination =
+                tilingLayout.findNearestTileDirection(
+                    buildRectangle({
+                        x: assignedTile.x,
+                        y: assignedTile.y,
+                        width: assignedTile.width,
+                        height: assignedTile.height,
+                    }),
+                    direction,
+                    clamp,
+                    enlargeFactor,
+                ) ?? destination;
+        }
+
+        // if the window is already on the desired tile, and still fills it
         if (
             window.get_monitor() === this._monitor.index &&
             destination &&
@@ -422,7 +454,8 @@ export class TilingManager {
             (window as ExtendedWindow).assignedTile?.width ===
                 destination.tile.width &&
             (window as ExtendedWindow).assignedTile?.height ===
-                destination.tile.height
+                destination.tile.height &&
+            windowRectCopy.equal(destination.rect)
         )
             return true;
 
