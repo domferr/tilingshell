@@ -5,6 +5,7 @@
   "private": true,
   "license": "GPL v2.0",
   "scripts": {
+    "test": "node --test tests/*.test.ts",
     "build": "npm run clean && node esbuild.mjs && npm run build:schema && npm run build:resources",
     "clean": "rm -rf dist; rm -rf dist_legacy",
     "logs:follow": "journalctl --follow /usr/bin/gnome-shell",
