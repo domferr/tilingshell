@@ -302,6 +302,15 @@ export default class TilingShellExtensionPreferences extends ExtensionPreference
         );
         behaviourGroup.add(overrideWindowMenuRow);
 
+        const raiseTileWindowsMenuRow = this._buildSwitchRow(
+            Settings.KEY_RAISE_TILE_WINDOWS_MENU,
+            _('List windows stacked in the current tile in the window menu'),
+            _(
+                'Add the windows stacked below the current window in the same tile to the menu that shows up with Alt+Space, so you can raise one of them',
+            ),
+        );
+        behaviourGroup.add(raiseTileWindowsMenuRow);
+
         const overrideAltTabRow = this._buildSwitchRow(
             Settings.KEY_OVERRIDE_ALT_TAB,
             _('Add tiled windows to ALT+TAB menu'),
