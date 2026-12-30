@@ -27,6 +27,7 @@ class LayoutsRow extends St.BoxLayout {
     static { registerGObjectClass(this, {
         GTypeName: 'LayoutsRow',
         Signals: {
+            'save-windows': {},
             'selected-layout': {
                 param_types: [GObject.TYPE_STRING],
             },
@@ -44,6 +45,7 @@ class LayoutsRow extends St.BoxLayout {
         selectedId: string,
         showMonitorName: boolean,
         monitor: Monitor,
+        path: string,
     ) {
         super({
             xAlign: Clutter.ActorAlign.CENTER,
@@ -67,6 +69,23 @@ class LayoutsRow extends St.BoxLayout {
         });
         this.add_child(this._label);
         if (!showMonitorName) this._label.hide();
+        const saveButton = createIconButton('save-symbolic', path);
+        saveButton.set_accessible_name(
+            _('Save current windows as a new layout'),
+        );
+        saveButton.set_x_expand(false);
+        saveButton.set_y_align(Clutter.ActorAlign.CENTER);
+        saveButton.connect('clicked', () => this.emit('save-windows'));
+
+        // Balance the button so the previews stay centred under the monitor name.
+        const spacer = new St.Widget();
+        spacer.add_constraint(
+            new Clutter.BindConstraint({
+                source: saveButton,
+                coordinate: Clutter.BindCoordinate.WIDTH,
+            }),
+        );
+        this._layoutsBox.add_child(spacer);
         this.add_child(this._layoutsBox);
 
         parent.add_child(this);
@@ -92,6 +111,7 @@ class LayoutsRow extends St.BoxLayout {
             if (ind === selectedIndex) btn.set_checked(true);
             return btn;
         });
+        this._layoutsBox.add_child(saveButton);
     }
 
     public selectLayout(selectedId: string) {
@@ -438,7 +458,11 @@ export default class DefaultMenu implements CurrentMenu {
                 selectedId,
                 monitors.length > 1,
                 monitor,
+                this._indicator.path,
             );
+            row.connect('save-windows', () => {
+                this._indicator.saveWindowsOnClick(monitor.index);
+            });
             row.connect(
                 'selected-layout',
                 (r: LayoutsRow, layoutId: string) => {

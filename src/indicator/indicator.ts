@@ -4,6 +4,9 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import Settings from '../settings/settings';
 import Layout from '../components/layout/Layout';
 import Tile from '../components/layout/Tile';
+import { tilesFromWindows } from '../components/layout/tilesFromWindows';
+import { getMonitorScalingFactor, getWindowsOfMonitor } from '../utils/ui';
+import { _ } from '../translations';
 import LayoutEditor from '../components/editor/layoutEditor';
 import DefaultMenu from './defaultMenu';
 import GlobalState from '../utils/globalState';
@@ -93,6 +96,47 @@ export default class Indicator extends PanelMenu.Button {
             monitorIndex,
         );
         this.menu.toggle();
+    }
+
+    public saveWindowsOnClick(monitorIndex: number) {
+        const monitor = Main.layoutManager.monitors[monitorIndex];
+        const windows = getWindowsOfMonitor(monitor).filter(
+            (win) =>
+                !win.minimized &&
+                !win.fullscreen &&
+                !win.skipTaskbar &&
+                !(win.maximizedHorizontally && win.maximizedVertically),
+        );
+        const scale = this._enableScaling
+            ? getMonitorScalingFactor(monitorIndex)
+            : 1;
+        const gap = Math.max(
+            Settings.get_inner_gaps().left,
+            Settings.get_outer_gaps().left,
+        );
+        const tiles = tilesFromWindows(
+            global.display
+                .sort_windows_by_stacking(windows)
+                .reverse()
+                .map((win) => win.get_frame_rect()),
+            Main.layoutManager.getWorkAreaForMonitor(monitorIndex),
+            (32 + gap) * scale,
+        );
+        if (!tiles.length) {
+            this.menu.close();
+            Main.notify(
+                'Tiling Shell',
+                _('There are no windows to save as a layout on this monitor'),
+            );
+            return;
+        }
+
+        const layout = new Layout(
+            tiles.map((tile) => new Tile(tile)),
+            `${Date.now()}`,
+        );
+        GlobalState.get().addLayout(layout);
+        this.selectLayoutOnClick(monitorIndex, layout.id);
     }
 
     public newLayoutOnClick(showLegendOnly: boolean) {
@@ -240,7 +284,7 @@ export default class Indicator extends PanelMenu.Button {
                     global.stage.disconnect(this._keyPressEvent);
                 this._keyPressEvent = global.stage.connect_after(
                     'key-press-event',
-                    (_, event) => {
+                    (_stage, event) => {
                         const symbol = event.get_key_symbol();
                         if (symbol === Clutter.KEY_Escape)
                             this.cancelLayoutOnClick();
