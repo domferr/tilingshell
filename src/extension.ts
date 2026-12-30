@@ -43,6 +43,7 @@ import KeyBindings from './keybindings';
 import SettingsOverride from './settings/settingsOverride';
 import { ResizingManager } from './components/tilingsystem/resizeManager';
 import OverriddenWindowMenu from './components/window_menu/overriddenWindowMenu';
+import RaiseWindowMenu from './components/window_menu/raiseWindowMenu';
 import Tile from './components/layout/Tile';
 import { WindowBorderManager } from './components/windowBorder/windowBorderManager';
 import TilingShellWindowManager from './components/windowManager/tilingShellWindowManager';
@@ -182,6 +183,7 @@ export default class TilingShellExtension extends Extension {
         this._dbus.enable(this);
 
         if (Settings.OVERRIDE_WINDOW_MENU) OverriddenWindowMenu.enable();
+        if (Settings.RAISE_TILE_WINDOWS_MENU) RaiseWindowMenu.enable();
         if (Settings.OVERRIDE_ALT_TAB) OverriddenAltTab.enable();
 
         debug('extension is enabled');
@@ -189,6 +191,14 @@ export default class TilingShellExtension extends Extension {
 
     public openLayoutEditor() {
         this._indicator?.openLayoutEditor();
+    }
+
+    private _syncWindowMenuOverrides() {
+        // Keep RaiseWindowMenu as the outer wrapper so its items stay last.
+        RaiseWindowMenu.disable();
+        if (Settings.OVERRIDE_WINDOW_MENU) OverriddenWindowMenu.enable();
+        else OverriddenWindowMenu.disable();
+        if (Settings.RAISE_TILE_WINDOWS_MENU) RaiseWindowMenu.enable();
     }
 
     private _createTilingManagers() {
@@ -393,11 +403,14 @@ export default class TilingShellExtension extends Extension {
         this._signals.connect(
             Settings,
             Settings.KEY_OVERRIDE_WINDOW_MENU,
-            () => {
-                if (Settings.OVERRIDE_WINDOW_MENU)
-                    OverriddenWindowMenu.enable();
-                else OverriddenWindowMenu.disable();
-            },
+            () => this._syncWindowMenuOverrides(),
+        );
+
+        // enable/disable stacked tile windows in the window menu from preferences
+        this._signals.connect(
+            Settings,
+            Settings.KEY_RAISE_TILE_WINDOWS_MENU,
+            () => this._syncWindowMenuOverrides(),
         );
 
         // tile a window when a tile or a button is clicked from the window menu
@@ -807,6 +820,7 @@ export default class TilingShellExtension extends Extension {
 
         this._fractionalScalingEnabled = false;
 
+        RaiseWindowMenu.destroy();
         OverriddenWindowMenu.destroy();
         OverriddenAltTab.destroy();
 

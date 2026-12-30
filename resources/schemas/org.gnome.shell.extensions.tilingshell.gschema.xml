@@ -137,6 +137,11 @@
             <summary>Add snap assistant and auto-tile buttons to window menu</summary>
             <description>Add snap assistant and auto-tile buttons in the menu that shows up when you right click on a window title.</description>
         </key>
+        <key name="raise-tile-windows-menu" type="b">
+            <default>true</default>
+            <summary>List windows stacked in the current tile in the window menu</summary>
+            <description>Add the windows stacked below the current window in the same tile to the menu that shows up with Alt+Space, so you can raise one of them</description>
+        </key>
         <key name="override-alt-tab" type="b">
             <default>true</default>
             <summary>Add tiled windows group to alt+tab menu</summary>

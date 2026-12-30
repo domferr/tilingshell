@@ -109,6 +109,7 @@ export default class Settings {
     static KEY_ACTIVE_SCREEN_EDGES = 'active-screen-edges';
     static KEY_TOP_EDGE_MAXIMIZE = 'top-edge-maximize';
     static KEY_OVERRIDE_WINDOW_MENU = 'override-window-menu';
+    static KEY_RAISE_TILE_WINDOWS_MENU = 'raise-tile-windows-menu';
     static KEY_OVERRIDE_ALT_TAB = 'override-alt-tab';
     static KEY_SNAP_ASSISTANT_THRESHOLD = 'snap-assistant-threshold';
     static KEY_ENABLE_WINDOW_BORDER = 'enable-window-border';
@@ -389,6 +390,14 @@ export default class Settings {
 
     static set OVERRIDE_WINDOW_MENU(val: boolean) {
         set_boolean(Settings.KEY_OVERRIDE_WINDOW_MENU, val);
+    }
+
+    static get RAISE_TILE_WINDOWS_MENU(): boolean {
+        return get_boolean(Settings.KEY_RAISE_TILE_WINDOWS_MENU);
+    }
+
+    static set RAISE_TILE_WINDOWS_MENU(val: boolean) {
+        set_boolean(Settings.KEY_RAISE_TILE_WINDOWS_MENU, val);
     }
 
     static get OVERRIDE_ALT_TAB(): boolean {
