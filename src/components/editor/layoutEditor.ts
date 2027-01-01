@@ -35,6 +35,12 @@ export default class LayoutEditor extends St.Widget {
         super({ styleClass: 'layout-editor' });
 
         Main.layoutManager.addChrome(this);
+        const uiGroup = Main.layoutManager.uiGroup;
+        let panel: Clutter.Actor = Main.layoutManager.panelBox;
+        while (panel.get_parent() && panel.get_parent() !== uiGroup)
+            panel = panel.get_parent()!;
+        if (panel.get_parent() === uiGroup)
+            uiGroup.set_child_below_sibling(this, panel);
         global.windowGroup.bind_property(
             'visible',
             this,

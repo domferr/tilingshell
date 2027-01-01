@@ -194,7 +194,7 @@ export default class Indicator extends PanelMenu.Button {
             GlobalState.get().addLayout(newLayout);
         else GlobalState.get().editLayout(newLayout);
 
-        this.menu.toggle();
+        this.menu.close();
 
         this._layoutEditor.destroy();
         this._layoutEditor = null;
@@ -209,7 +209,7 @@ export default class Indicator extends PanelMenu.Button {
         )
             return;
 
-        this.menu.toggle();
+        this.menu.close();
 
         this._layoutEditor.destroy();
         this._layoutEditor = null;
@@ -242,7 +242,11 @@ export default class Indicator extends PanelMenu.Button {
                     'key-press-event',
                     (_, event) => {
                         const symbol = event.get_key_symbol();
-                        if (symbol === Clutter.KEY_Escape)
+                        if (
+                            symbol === Clutter.KEY_Escape &&
+                            !this._editorDialog &&
+                            !(this.menu as PopupMenu.PopupMenu).isOpen
+                        )
                             this.cancelLayoutOnClick();
 
                         return Clutter.EVENT_PROPAGATE;

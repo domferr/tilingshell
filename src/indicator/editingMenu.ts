@@ -41,7 +41,6 @@ export default class EditingMenu implements CurrentMenu {
             this._indicator.path,
         );
         saveBtn.connect('clicked', () => {
-            this._indicator.menu.toggle();
             this._indicator.saveLayoutOnClick();
         });
         boxLayout.add_child(saveBtn);
@@ -52,7 +51,6 @@ export default class EditingMenu implements CurrentMenu {
             this._indicator.path,
         );
         cancelBtn.connect('clicked', () => {
-            this._indicator.menu.toggle();
             this._indicator.cancelLayoutOnClick();
         });
         boxLayout.add_child(cancelBtn);
